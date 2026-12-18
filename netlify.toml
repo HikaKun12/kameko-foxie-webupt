@@ -1,0 +1,16 @@
+# Pengaturan Netlify. Tidak perlu diubah.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Alamat /admin membuka halaman admin
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+# Halaman admin tidak ingin muncul di Google
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

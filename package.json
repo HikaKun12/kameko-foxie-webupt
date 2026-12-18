@@ -1,0 +1,9 @@
+{
+  "name": "kameko-foxie-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website T&C, portofolio, dan booking jasa foto cosplay Kameko Foxie (Netlify)",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

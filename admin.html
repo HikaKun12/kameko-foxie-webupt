@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Kameko Foxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1534;--muted:#5B5478;--fox:#FF6A2B;--fox-ink:#C2410C;--sun:#FFD23F;--line:#1B1534;--shadow:#1B1534;--on-fox:#1B1534;--bad:#B42318;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14102A;--card:#1F1940;--ink:#F3EFFF;--muted:#B5ADD6;--fox:#FF7A3D;--fox-ink:#FF9A66;--line:#E9E3FF;--shadow:#000;--bad:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2{font-family:'Dela Gothic One','Plus Jakarta Sans',sans-serif;font-weight:400;line-height:1.2;margin:0}
+p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:2.5px solid var(--line);border-radius:14px;background:var(--fox);color:var(--on-fox);font:800 16px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--shadow);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+.btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:4px 4px 0 var(--shadow)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px;box-shadow:2px 2px 0 var(--shadow)}
+.btn.danger{background:var(--card);color:var(--bad);border-color:var(--bad);box-shadow:2px 2px 0 var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<style>
+.top{border-bottom:3px solid var(--line);background:var(--card);padding:14px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-size:20px}
+.top nav{display:flex;gap:8px}
+</style>
+<div class="wrap">
+<h1>Admin Kameko Foxie</h1>
+<nav id="topnav" hidden>
+<a class="btn alt sm" href="/" target="_blank" rel="noopener">Lihat web</a>
+<button type="button" class="btn alt sm" id="logout">Keluar</button>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section id="login-sec">
+<style>
+#login-sec{padding:28px 0}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 var(--shadow);padding:18px 16px;display:grid;gap:14px}
+.f{display:grid;gap:6px;font-weight:800;font-size:14px}
+.f input[type=text],.f input[type=password],.f textarea{width:100%;border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+.f input[type=text],.f input[type=password]{min-height:48px;padding-top:0;padding-bottom:0}
+.f textarea{resize:vertical;min-height:96px}
+.hint{font-weight:600;font-size:13px;color:var(--muted);line-height:1.5}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;cursor:pointer}
+.check input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--fox)}
+.err{background:var(--sun);color:var(--on-fox);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px}
+</style>
+<div class="wrap">
+<form class="card" id="login-form" novalidate>
+<h2 style="font-size:22px">Masuk</h2>
+<p class="hint">Halaman ini untuk mengubah isi website. Masukkan password admin yang kamu atur di Netlify.</p>
+<label class="f" for="pw">Password
+<input type="password" id="pw" autocomplete="current-password"></label>
+<label class="check" for="remember"><input type="checkbox" id="remember"><span>Ingat di perangkat ini</span></label>
+<p class="err" id="login-err" hidden></p>
+<button type="submit" class="btn" id="login-btn">Masuk</button>
+</form>
+</div>
+</section>
+
+<div id="app" hidden>
+<style>
+#app{padding:20px 0 120px}
+.warn{margin-bottom:16px}
+.sec{background:var(--card);border:2.5px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 var(--shadow);margin-bottom:18px}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font:400 18px/1.25 'Dela Gothic One',sans-serif;border-radius:14px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.sec>.body{padding:4px 16px 18px;display:grid;gap:14px;border-top:2px dashed color-mix(in srgb,var(--line) 45%,transparent)}
+.sec .body>:first-child{margin-top:14px}
+.row{display:grid;gap:10px;padding:12px;border:2px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 70%,var(--card))}
+.row-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.row-h .ctl{display:flex;gap:6px}
+.two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:grid;align-content:start}
+.ph img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.ph .in{padding:8px;display:grid;gap:8px}
+.ph input{width:100%;min-height:40px;border:2px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card);color:var(--ink);font:500 14px 'Plus Jakarta Sans',sans-serif}
+.ph .ctl{display:flex;gap:6px;flex-wrap:wrap}
+.up{font-weight:800;font-size:14px;color:var(--fox-ink);min-height:1.4em}
+.empty{color:var(--muted);font-weight:600;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0}
+.bar-state{font-weight:800;font-size:14px}
+.bar-state.dirty{color:var(--fox-ink)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:min(92vw,480px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.bad{background:var(--bad);color:#fff}
+</style>
+<div class="wrap">
+<p class="err warn" id="warn" hidden></p>
+
+<details class="sec" open>
+<summary>Booking &amp; Jadwal</summary>
+<div class="body">
+<p class="hint">Kelola pengajuan Event dan Private Session. Event otomatis dibuat menjadi slot 30 menit. Booking yang baru masuk berstatus Pending Review.</p>
+<div class="row">
+<strong>Buat event baru</strong>
+<label class="f">Nama event<input type="text" id="ev-name" maxlength="100" placeholder="Contoh: Cosplay Gathering"></label>
+<div class="two"><label class="f">Tanggal<input type="date" id="ev-date"></label><label class="f">Venue<input type="text" id="ev-venue" maxlength="180" placeholder="Nama venue"></label></div>
+<div class="two"><label class="f">Jam mulai<input type="time" id="ev-start" value="09:00"></label><label class="f">Jam selesai<input type="time" id="ev-end" value="15:00"></label></div>
+<button type="button" class="btn" id="create-event">Buat event (slot 30 menit)</button>
+</div>
+<div class="row"><div class="row-h"><strong>Event terdaftar</strong><button type="button" class="btn alt sm" id="refresh-bookings">Refresh</button></div><div id="admin-events" class="empty">Memuat event...</div></div>
+<div class="row"><strong>Daftar booking</strong><div id="admin-bookings" class="empty">Memuat booking...</div></div>
+</div>
+</details>
+
+<details class="sec" open>
+<summary>Foto portofolio</summary>
+<div class="body">
+<p class="hint">Pilih foto dari galeri. Foto otomatis dikecilkan dan langsung tampil di web. Isi keterangan seperti nama karakter dan series, lalu tekan Simpan.</p>
+<div>
+<button type="button" class="btn" id="pick">Tambah foto</button>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+</div>
+<p class="up" id="up" role="status"></p>
+<div id="sec-photos"></div>
+</div>
+</details>
+
+<details class="sec">
+<summary>Banner info slot</summary>
+<div class="body" id="sec-banner"></div>
+</details>
+
+<details class="sec">
+<summary>Paket &amp; harga</summary>
+<div class="body" id="sec-packages"></div>
+</details>
+
+<details class="sec">
+<summary>Teks sambutan</summary>
+<div class="body" id="sec-hero"></div>
+</details>
+
+<details class="sec">
+<summary>Ringkasnya</summary>
+<div class="body" id="sec-facts"></div>
+</details>
+
+<details class="sec">
+<summary>Aturan (T&amp;C)</summary>
+<div class="body" id="sec-rules"></div>
+</details>
+
+<details class="sec">
+<summary>Pengaturan</summary>
+<div class="body" id="sec-site"></div>
+</details>
+</div>
+
+<div class="bar">
+<div class="wrap">
+<span class="bar-state" id="bar-state" role="status">Semua tersimpan</span>
+<button type="button" class="btn" id="save">Simpan perubahan</button>
+</div>
+</div>
+</div>
+
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+
+  var pw = '', C = null, dirty = false, saving = false, toastTimer = 0;
+
+  /* ---------- Password di perangkat ---------- */
+  function savedPw() { try { return localStorage.getItem('kf-pw') || sessionStorage.getItem('kf-pw') || ''; } catch (e) { return ''; } }
+  function keepPw(remember) {
+    try {
+      sessionStorage.setItem('kf-pw', pw);
+      if (remember) localStorage.setItem('kf-pw', pw); else localStorage.removeItem('kf-pw');
+    } catch (e) {}
+  }
+  function forgetPw() { try { sessionStorage.removeItem('kf-pw'); localStorage.removeItem('kf-pw'); } catch (e) {} }
+
+  /* ---------- Panggilan ke server ---------- */
+  async function api(action, extra) {
+    var r;
+    try {
+      r = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ action: action, password: pw }, extra || {}))
+      });
+    } catch (e) { throw new Error('Tidak ada koneksi internet.'); }
+    var j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { var er = new Error('Password salah.'); er.code = 'auth'; throw er; }
+    if (!r.ok) throw new Error(j.error || ('Gagal (' + r.status + ')'));
+    return j;
+  }
+
+  function toast(t, bad) {
+    var el = g('toast');
+    el.textContent = t; el.className = 'toast' + (bad ? ' bad' : ''); el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, bad ? 7000 : 3500);
+  }
+
+  /* ---------- Masuk dan keluar ---------- */
+  function showLogin(msg) {
+    g('app').hidden = true; g('topnav').hidden = true; g('login-sec').hidden = false;
+    var e = g('login-err'); e.textContent = msg || ''; e.hidden = !msg;
+    g('login-btn').disabled = false;
+  }
+  async function login() {
+    g('login-btn').disabled = true; g('login-err').hidden = true;
+    try {
+      var j = await api('login');
+      C = j.content; dirty = false;
+      keepPw(g('remember').checked || !!localStorage.getItem('kf-pw'));
+      g('login-sec').hidden = true; g('app').hidden = false; g('topnav').hidden = false;
+      var w = g('warn'); w.textContent = j.warning || ''; w.hidden = !j.warning;
+      renderAll(); updateBar();
+    } catch (e) {
+      if (e.code === 'auth') forgetPw();
+      showLogin(e.message);
+    }
+  }
+  g('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    pw = g('pw').value;
+    if (!pw) { showLogin('Isi password dulu.'); return; }
+    login();
+  });
+  g('logout').addEventListener('click', function () {
+    if (dirty && !confirm('Ada perubahan yang belum disimpan. Tetap keluar?')) return;
+    forgetPw(); pw = ''; C = null; dirty = false; g('pw').value = ''; showLogin('');
+  });
+
+  /* ---------- Status simpan ---------- */
+  function updateBar() {
+    var s = g('bar-state');
+    s.textContent = saving ? 'Menyimpan...' : (dirty ? 'Belum disimpan' : 'Semua tersimpan');
+    s.className = 'bar-state' + (dirty && !saving ? ' dirty' : '');
+    g('save').disabled = saving;
+  }
+  function markDirty() { dirty = true; updateBar(); }
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function prepare(c) {
+    var o = JSON.parse(JSON.stringify(c));
+    function clean(a) { return (a || []).map(function (x) { return String(x).trim(); }).filter(Boolean); }
+    o.hero.paragraphs = clean(o.hero.paragraphs);
+    o.rules.forEach(function (r) { r.items = clean(r.items); });
+    return o;
+  }
+  async function save() {
+    if (saving || !C) return false;
+    saving = true; updateBar();
+    var ok = false;
+    try {
+      var j = await api('save', { content: prepare(C) });
+      C = j.content; dirty = false; ok = true;
+      renderAll();
+      toast('Tersimpan. Web publik ter-update dalam sekitar 15 detik.');
+    } catch (e) {
+      if (e.code === 'auth') { forgetPw(); showLogin(e.message); } else toast(e.message, true);
+    }
+    saving = false; updateBar();
+    return ok;
+  }
+  g('save').addEventListener('click', save);
+
+  /* ---------- Pengikat isian ke data ---------- */
+  function setPath(obj, path, val) {
+    var ks = path.split('.'), o = obj;
+    for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+    o[ks[ks.length - 1]] = val;
+  }
+  function onField(e) {
+    var t = e.target, k = t.getAttribute && t.getAttribute('data-k');
+    if (!k || !C) return;
+    var v = t.type === 'checkbox' ? t.checked : (t.getAttribute('data-t') === 'list' ? t.value.split('\n') : t.value);
+    setPath(C, k, v); markDirty();
+  }
+  document.addEventListener('input', onField);
+  document.addEventListener('change', onField);
+
+  function input(k, label, val, ph, max) {
+    return '<label class="f">' + esc(label) + '<input type="text" data-k="' + k + '" value="' + esc(val) + '" placeholder="' + esc(ph || '') + '" maxlength="' + (max || 200) + '"></label>';
+  }
+  function area(k, label, val, ph, rows, isList, max) {
+    return '<label class="f">' + esc(label) + '<textarea data-k="' + k + '"' + (isList ? ' data-t="list"' : '') + ' rows="' + (rows || 4) + '" placeholder="' + esc(ph || '') + '" maxlength="' + (max || 600) + '">' + esc(val) + '</textarea></label>';
+  }
+  function ctl(list, i, n) {
+    return '<span class="ctl">' +
+      '<button type="button" class="btn alt sm" data-act="move" data-list="' + list + '" data-i="' + i + '" data-d="-1" aria-label="Naikkan"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>' +
+      '<button type="button" class="btn alt sm" data-act="move" data-list="' + list + '" data-i="' + i + '" data-d="1" aria-label="Turunkan"' + (i === n - 1 ? ' disabled' : '') + '>&darr;</button>' +
+      '<button type="button" class="btn danger sm" data-act="del" data-list="' + list + '" data-i="' + i + '">Hapus</button></span>';
+  }
+
+  /* ---------- Tampilan tiap bagian ---------- */
+  function renderBanner() {
+    g('sec-banner').innerHTML =
+      '<p class="hint">Pengumuman singkat di paling atas web, misalnya slot event tertentu sudah dibuka atau penuh.</p>' +
+      '<label class="check"><input type="checkbox" data-k="banner.on"' + (C.banner.on ? ' checked' : '') + '><span>Tampilkan banner di web</span></label>' +
+      area('banner.text', 'Teks banner', C.banner.text, 'mis. Slot Comifuro dibuka, tersisa 6 slot!', 3, false, 300);
+  }
+  function renderPackages() {
+    var h = '<p class="hint">Daftar paket yang tampil di web. Kosongkan semua kalau belum mau menampilkan harga.</p>';
+    C.packages.forEach(function (p, i) {
+      h += '<div class="row"><div class="row-h"><span>Paket ' + (i + 1) + '</span>' + ctl('packages', i, C.packages.length) + '</div>' +
+        '<div class="two">' + input('packages.' + i + '.name', 'Nama paket', p.name, 'mis. Paket Reguler', 60) +
+        input('packages.' + i + '.price', 'Harga', p.price, 'mis. Rp 150.000', 40) + '</div>' +
+        area('packages.' + i + '.desc', 'Keterangan', p.desc, 'mis. 30 menit, 1 orang, 15 foto edit', 3, false, 500) + '</div>';
+    });
+    h += '<div><button type="button" class="btn alt" data-act="add" data-list="packages">+ Tambah paket</button></div>';
+    g('sec-packages').innerHTML = h;
+  }
+  function renderHero() {
+    g('sec-hero').innerHTML =
+      '<p class="hint">Teks di bagian paling atas web. Tulis **kata** untuk menebalkan atau mewarnai kata itu.</p>' +
+      input('hero.tag', 'Label kecil', C.hero.tag, 'mis. Slot foto cosplay', 80) +
+      input('hero.title', 'Judul besar', C.hero.title, '', 160) +
+      area('hero.paragraphs', 'Kata sambutan (satu paragraf per baris)', C.hero.paragraphs.join('\n'), '', 8, true, 2400);
+  }
+  function renderFacts() {
+    var h = '<p class="hint">Kotak ringkasan di atas aturan. Angka besar di kiri, penjelasan singkat di kanan.</p>';
+    C.facts.forEach(function (f, i) {
+      h += '<div class="row"><div class="row-h"><span>Kotak ' + (i + 1) + '</span>' + ctl('facts', i, C.facts.length) + '</div>' +
+        '<div class="two">' + input('facts.' + i + '.value', 'Angka / kata besar', f.value, 'mis. DP 50%', 24) +
+        input('facts.' + i + '.label', 'Penjelasan', f.label, 'mis. Dari harga jasa', 120) + '</div></div>';
+    });
+    if (C.facts.length < 8) h += '<div><button type="button" class="btn alt" data-act="add" data-list="facts">+ Tambah kotak</button></div>';
+    g('sec-facts').innerHTML = h;
+  }
+  function renderRules() {
+    var h = '<p class="hint">Satu aturan per baris di tiap kotak. Tulis **kata** untuk menebalkan dan mewarnai kata penting.</p>';
+    C.rules.forEach(function (r, i) {
+      h += '<div class="row"><div class="row-h"><span>Bagian ' + (i + 1) + '</span>' + ctl('rules', i, C.rules.length) + '</div>' +
+        input('rules.' + i + '.title', 'Judul bagian', r.title, '', 80) +
+        area('rules.' + i + '.items', 'Isi (satu butir per baris)', r.items.join('\n'), '', 7, true, 4000) + '</div>';
+    });
+    h += '<div><button type="button" class="btn alt" data-act="add" data-list="rules">+ Tambah bagian</button></div>' +
+      area('closing', 'Kalimat penutup (kotak kuning di bawah aturan)', C.closing, '', 3, false, 500);
+    g('sec-rules').innerHTML = h;
+  }
+  function renderSite() {
+    g('sec-site').innerHTML =
+      '<p class="hint">Username Instagram dipakai untuk tombol DM dan tautan di bagian bawah web. Tulis tanpa tanda @.</p>' +
+      input('site.ig', 'Username Instagram', C.site.ig, 'kameko_foxie', 40);
+  }
+  function renderPhotos() {
+    var el = g('sec-photos');
+    if (!C.portfolio.length) { el.innerHTML = '<p class="empty">Belum ada foto. Tekan Tambah foto untuk mulai.</p>'; return; }
+    el.innerHTML = '<div class="photos">' + C.portfolio.map(function (p, i) {
+      return '<div class="ph"><img src="' + esc(p.url) + '" alt="" loading="lazy"><div class="in">' +
+        '<input type="text" data-k="portfolio.' + i + '.caption" value="' + esc(p.caption) + '" placeholder="Karakter · series" maxlength="120" aria-label="Keterangan foto ' + (i + 1) + '">' +
+        '<div class="ctl">' +
+        '<button type="button" class="btn alt sm" data-act="move" data-list="portfolio" data-i="' + i + '" data-d="-1" aria-label="Geser ke depan"' + (i === 0 ? ' disabled' : '') + '>&larr;</button>' +
+        '<button type="button" class="btn alt sm" data-act="move" data-list="portfolio" data-i="' + i + '" data-d="1" aria-label="Geser ke belakang"' + (i === C.portfolio.length - 1 ? ' disabled' : '') + '>&rarr;</button>' +
+        '<button type="button" class="btn danger sm" data-act="delphoto" data-i="' + i + '">Hapus</button></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function renderAll() { renderPhotos(); renderBanner(); renderPackages(); renderHero(); renderFacts(); renderRules(); renderSite(); loadBookingData(); }
+
+  async function loadBookingData() {
+    try {
+      var data = await api('listBookings');
+      var evs = data.events || [], bookings = data.bookings || [];
+      g('admin-events').innerHTML = evs.length ? evs.map(function(ev) { return '<div class="row-h"><span><b>'+esc(ev.name)+'</b><br><small>'+esc(ev.date)+' · '+esc(ev.startTime)+'–'+esc(ev.endTime)+' · '+esc(ev.venue)+'</small></span><button class="btn alt sm" data-bookact="event" data-id="'+esc(ev.id)+'" data-active="'+(!ev.active)+'">'+(ev.active?'Tutup':'Buka')+'</button></div>'; }).join('') : '<p class="empty">Belum ada event.</p>';
+      g('admin-bookings').innerHTML = bookings.length ? bookings.map(function(b) { var opts=['pending_review','awaiting_dp','confirmed','completed','cancelled','rejected']; return '<div class="row"><div><b>'+esc(b.id)+'</b> · '+esc(b.type.toUpperCase())+'<br>'+esc(b.clientName)+' (@'+esc(b.instagram)+')<br>'+esc(b.cosplay)+' · '+esc(b.participants)+'<br>'+esc(b.date||'')+' · '+esc(b.startTime||'')+'–'+esc(b.endTime||'')+'<br><small>'+esc(b.venue||'')+' · DP: '+esc(b.paymentStatus||'unpaid')+'</small></div><div class="two"><label class="f">Status<select data-bookstatus="'+esc(b.id)+'">'+opts.map(function(x){return '<option value="'+x+'"'+(b.status===x?' selected':'')+'>'+x.replace('_',' ')+'</option>';}).join('')+'</select></label><label class="f">Pembayaran<select data-payment="'+esc(b.id)+'"><option value="unpaid"'+(b.paymentStatus==='unpaid'?' selected':'')+'>Belum DP</option><option value="dp_received"'+(b.paymentStatus==='dp_received'?' selected':'')+'>DP diterima</option><option value="paid"'+(b.paymentStatus==='paid'?' selected':'')+'>Lunas</option></select></label></div></div>'; }).join('') : '<p class="empty">Belum ada pengajuan booking.</p>';
+    } catch (e) { if (e.code === 'auth') { forgetPw(); showLogin(e.message); } else { g('admin-bookings').textContent = e.message; } }
+  }
+  g('create-event').addEventListener('click', async function() {
+    var b=this; b.disabled=true;
+    try { await api('createEvent',{name:g('ev-name').value,date:g('ev-date').value,startTime:g('ev-start').value,endTime:g('ev-end').value,venue:g('ev-venue').value}); g('ev-name').value=''; toast('Event berhasil dibuat.'); await loadBookingData(); }
+    catch(e){toast(e.message,true);} finally {b.disabled=false;}
+  });
+  g('refresh-bookings').addEventListener('click', loadBookingData);
+  document.addEventListener('change', async function(e) {
+    var st=e.target.getAttribute('data-bookstatus'), pay=e.target.getAttribute('data-payment');
+    if(st || pay) { var id=st||pay, statusEl=document.querySelector('[data-bookstatus="'+id+'"]'), payEl=document.querySelector('[data-payment="'+id+'"]'); try { await api('setBookingStatus',{id:id,status:statusEl?statusEl.value:undefined,paymentStatus:payEl?payEl.value:undefined}); toast('Data booking diperbarui.'); await loadBookingData(); } catch(er){toast(er.message,true);} }
+  });
+  document.addEventListener('click', async function(e) { var b=e.target.closest('[data-bookact="event"]'); if(!b)return; try { await api('setEventActive',{id:b.getAttribute('data-id'),active:b.getAttribute('data-active')==='true'}); await loadBookingData(); toast('Status event diperbarui.'); } catch(er){toast(er.message,true);} });
+
+
+  var BLANK = {
+    packages: function () { return { name: '', price: '', desc: '' }; },
+    facts: function () { return { value: '', label: '' }; },
+    rules: function () { return { title: '', items: [''] }; }
+  };
+  var RENDER = { packages: renderPackages, facts: renderFacts, rules: renderRules, portfolio: renderPhotos };
+
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || !C) return;
+    var act = b.getAttribute('data-act'), list = b.getAttribute('data-list'), i = +b.getAttribute('data-i');
+    if (act === 'move') {
+      var d = +b.getAttribute('data-d'), a = C[list], j = i + d;
+      if (j < 0 || j >= a.length) return;
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+      RENDER[list](); markDirty();
+    } else if (act === 'del') {
+      if (!confirm('Hapus bagian ini?')) return;
+      C[list].splice(i, 1); RENDER[list](); markDirty();
+    } else if (act === 'add') {
+      C[list].push(BLANK[list]()); RENDER[list](); markDirty();
+    } else if (act === 'delphoto') {
+      var p = C.portfolio[i];
+      if (!p || !confirm('Hapus foto ini dari portofolio?')) return;
+      try { await api('delete', { url: p.url }); }
+      catch (er) { if (er.code === 'auth') { forgetPw(); showLogin(er.message); } else toast(er.message, true); return; }
+      C.portfolio.splice(i, 1); renderPhotos(); markDirty();
+      await save();
+    }
+  });
+
+  /* ---------- Unggah foto: dikecilkan dulu di HP ---------- */
+  function toJpeg(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = async function () {
+        try {
+          var max = 1400, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+          var q = 0.82, blob = null;
+          for (var n = 0; n < 4; n++) {
+            blob = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', q); });
+            if (blob && blob.size < 2.4e6) break;
+            q -= 0.12;
+          }
+          URL.revokeObjectURL(url);
+          if (!blob) return rej(new Error('Foto tidak bisa diproses.'));
+          res({ blob: blob, w: w, h: h });
+        } catch (er) { rej(er); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Foto tidak bisa dibuka. Coba format JPG atau PNG.')); };
+      img.src = url;
+    });
+  }
+  function toDataUrl(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('Foto tidak bisa dibaca.')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  g('pick').addEventListener('click', function () { g('file').click(); });
+  g('file').addEventListener('change', async function (e) {
+    var files = [].slice.call(e.target.files); e.target.value = '';
+    if (!files.length || !C) return;
+    var fresh = [], failed = 0, authLost = false;
+    g('pick').disabled = true;
+    for (var n = 0; n < files.length; n++) {
+      g('up').textContent = 'Mengunggah foto ' + (n + 1) + ' dari ' + files.length + '...';
+      try {
+        var r = await toJpeg(files[n]);
+        var data = await toDataUrl(r.blob);
+        var j = await api('upload', { data: data });
+        fresh.push({ id: Math.random().toString(36).slice(2, 10), url: j.url, caption: '', w: r.w, h: r.h });
+      } catch (er) {
+        failed++;
+        if (er.code === 'auth') { authLost = true; break; }
+        toast('Foto ' + (n + 1) + ' gagal: ' + er.message, true);
+      }
+    }
+    g('pick').disabled = false; g('up').textContent = '';
+    if (authLost) { forgetPw(); showLogin('Password salah.'); return; }
+    if (fresh.length) {
+      C.portfolio = fresh.concat(C.portfolio);
+      renderPhotos(); markDirty();
+      var ok = await save();
+      if (ok) toast(fresh.length + ' foto tersimpan' + (failed ? ', ' + failed + ' gagal.' : '. Isi keterangannya lalu simpan lagi.'));
+    }
+  });
+
+  /* ---------- Mulai ---------- */
+  var s = savedPw();
+  if (s) { pw = s; g('remember').checked = !!(function () { try { return localStorage.getItem('kf-pw'); } catch (e) { return ''; } })(); login(); }
+})();
+</script>
+</body>
+</html>

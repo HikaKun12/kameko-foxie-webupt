@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foto cosplay Kameko Foxie</title>
+<meta name="description" content="Jasa foto cosplay Kameko Foxie. Lihat portofolio, baca aturan sesi, lalu booking lewat DM Instagram.">
+<meta property="og:title" content="Foto cosplay Kameko Foxie">
+<meta property="og:description" content="Lihat portofolio, baca aturan sesi, lalu booking lewat DM Instagram.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FF6A2B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Komik cosplay: garis tebal, bayangan keras, titik halftone, rubah oranye sebagai satu-satunya aksen */
+:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1534;--muted:#5B5478;--fox:#FF6A2B;--fox-ink:#C2410C;--sun:#FFD23F;--line:#1B1534;--shadow:#1B1534;--on-fox:#1B1534;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14102A;--card:#1F1940;--ink:#F3EFFF;--muted:#B5ADD6;--fox:#FF7A3D;--fox-ink:#FF9A66;--line:#E9E3FF;--shadow:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14102A;--card:#1F1940;--ink:#F3EFFF;--muted:#B5ADD6;--fox:#FF7A3D;--fox-ink:#FF9A66;--line:#E9E3FF;--shadow:#000;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:'Dela Gothic One','Plus Jakarta Sans',sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:2.5px solid var(--line);border-radius:14px;background:var(--fox);color:var(--on-fox);font:800 16px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;box-shadow:4px 4px 0 var(--shadow);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+.btn.alt{background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner" role="status" hidden>
+<style>
+.banner{background:var(--sun);color:var(--on-fox);border-bottom:3px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:15px;line-height:1.4}
+.banner .b-tag{background:var(--on-fox);color:var(--sun);border-radius:999px;padding:1px 10px;font-size:12px;letter-spacing:.02em}
+</style>
+<span class="b-tag">Info slot</span><span id="banner-text"></span>
+</div>
+
+<header class="hero">
+<style>
+.hero{padding:28px 0 40px;border-bottom:3px solid var(--line);background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 16%,transparent) 1.3px,transparent 1.8px);background-size:14px 14px}
+body:not(.ready) .hero-copy{visibility:hidden}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:20px;align-items:center}
+.tag{display:inline-block;background:var(--sun);color:var(--on-fox);border:2.5px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:800;font-size:13px;transform:rotate(-2deg);margin-bottom:16px}
+.hero h1{font-size:clamp(30px,8.4vw,46px);margin-bottom:16px;min-height:1.15em}
+.hero h1 em{font-style:normal;color:var(--fox-ink)}
+.hero p{max-width:46ch;margin-bottom:12px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
+.fox{width:150px;height:150px;transform:rotate(-4deg);justify-self:center}
+@media (max-width:560px){.hero-in{grid-template-columns:minmax(0,1fr)}.fox{order:-1;width:92px;height:92px;justify-self:start}}
+</style>
+<div class="wrap hero-in">
+<div class="hero-copy">
+<span class="tag" id="h-tag"></span>
+<h1 id="h-title"></h1>
+<div id="h-paras"></div>
+<div class="cta">
+<button type="button" class="btn" data-go="form">Langsung booking</button>
+<button type="button" class="btn alt" id="cta2" data-go="aturan">Baca aturannya</button>
+</div>
+</div>
+<svg class="fox" viewBox="0 0 120 120" aria-hidden="true">
+<path d="M60 108 L12 64 L16 12 L48 36 Q60 32 72 36 L104 12 L108 64 Z" fill="var(--fox)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M23 27 L40 40 L22 52 Z" fill="var(--sun)"/>
+<path d="M97 27 L80 40 L98 52 Z" fill="var(--sun)"/>
+<path d="M60 108 L12 64 Q36 76 50 68 L60 78 L70 68 Q84 76 108 64 Z" fill="#FFF8F2" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M33 55 Q41 45 49 55" fill="none" stroke="#1B1534" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M71 55 Q79 45 87 55" fill="none" stroke="#1B1534" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="60" cy="101" r="5.5" fill="#1B1534"/>
+</svg>
+</div>
+</header>
+
+<main>
+
+<section class="gal" id="portofolio" hidden>
+<style>
+.gal,.pkg,.facts-sec,.rules,.book{padding:36px 0 8px}
+.gal h2,.pkg h2,.facts-sec h2,.rules h2,.book h2{font-size:clamp(22px,6vw,28px);margin-bottom:6px}
+.sub{color:var(--muted);font-size:15px;margin-bottom:18px}
+.grid{columns:2;column-gap:14px}
+@media (min-width:640px){.grid{columns:3}}
+.shot{display:block;width:100%;margin:0 0 14px;padding:0;text-align:left;font:inherit;color:inherit;background:var(--card);border:2.5px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--shadow);overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.shot img{display:block;width:100%;height:auto;background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.shot .cap{display:block;padding:8px 10px 10px;font-weight:700;font-size:13px;line-height:1.35}
+.shot:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--shadow)}
+</style>
+<div class="wrap">
+<h2>Portofolio</h2>
+<p class="sub">Hasil sesi sebelumnya. Ketuk foto untuk memperbesar.</p>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<section class="pkg" id="paket" hidden>
+<style>
+.pk-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.pk{background:var(--card);border:2.5px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--shadow);padding:16px;display:grid;gap:8px;align-content:start}
+.pk h3{font-size:18px}
+.pk .pr{font:400 24px/1.1 'Dela Gothic One',sans-serif;color:var(--fox-ink)}
+.pk p{white-space:pre-line;font-size:14.5px;color:var(--muted)}
+</style>
+<div class="wrap">
+<h2>Paket &amp; harga</h2>
+<p class="sub">Pilih yang paling pas, detailnya kita bahas di DM.</p>
+<div class="pk-grid" id="pk-grid"></div>
+</div>
+</section>
+
+<section class="facts-sec" id="facts-sec" hidden>
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.fact{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--shadow)}
+.fact:nth-child(odd){transform:rotate(-1deg)}
+.fact:nth-child(even){transform:rotate(1deg)}
+.fact b{display:block;font:400 clamp(22px,6vw,26px)/1.1 'Dela Gothic One',sans-serif;color:var(--fox-ink);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.fact span{font-size:14px;line-height:1.45;display:block}
+</style>
+<div class="wrap">
+<h2>Ringkasnya</h2>
+<p class="sub">Yang paling sering ditanya. Detail lengkapnya ada di bawah.</p>
+<div class="facts" id="facts"></div>
+</div>
+</section>
+
+<section class="rules" id="aturan" hidden>
+<style>
+.rules-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}
+.tog{min-height:40px;padding:0 14px;font-size:14px;box-shadow:3px 3px 0 var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;min-width:0;padding:2px 2px 14px;margin-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chip i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sun);color:var(--on-fox);font-size:13px}
+.chip:hover{background:var(--sun);color:var(--on-fox)}
+.rule{background:var(--card);border:2.5px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
+.rule summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font:400 17px/1.25 'Dela Gothic One',sans-serif;border-radius:12px}
+.rule summary::-webkit-details-marker{display:none}
+.rule summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.rule[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.num{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--on-fox);border:2.5px solid var(--line);font-size:16px}
+.rule ul{list-style:none;margin:0 16px;padding:14px 0 16px;display:grid;gap:12px;border-top:2px dashed color-mix(in srgb,var(--line) 45%,transparent)}
+.rule li{position:relative;padding-left:22px}
+.rule li::before{content:"";position:absolute;left:1px;top:.62em;width:9px;height:9px;background:var(--fox);border:2px solid var(--line);border-radius:2px;transform:rotate(45deg)}
+.rule strong{font-weight:800;color:var(--fox-ink)}
+.closing{background:var(--sun);color:var(--on-fox);border:2.5px solid var(--line);border-radius:14px;padding:16px;font-weight:700;box-shadow:4px 4px 0 var(--shadow)}
+</style>
+<div class="wrap">
+<div class="rules-head">
+<h2>Aturan main</h2>
+<button type="button" class="btn alt tog" id="tog" aria-pressed="false">Ciutkan semua</button>
+</div>
+<nav class="chips" id="chips" aria-label="Loncat ke bagian aturan"></nav>
+<div id="rules-list"></div>
+<p class="closing" id="closing" hidden></p>
+</div>
+</section>
+
+<section class="book" id="public-schedule">
+<style>
+.schedule-grid{display:grid;gap:12px}.schedule-event{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--shadow)}.schedule-event h3{font-size:17px;margin-bottom:4px}.schedule-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px}.schedule-slot{border:2px solid var(--line);border-radius:10px;padding:8px;font-size:12px;font-weight:800;background:var(--bg)}.schedule-slot.booked{background:var(--sun);color:var(--on-fox)}.schedule-slot.available{border-style:dashed;color:var(--muted)}
+</style>
+<div class="wrap"><h2>Jadwal event</h2><p class="sub">Lihat slot yang sudah terisi dan yang masih tersedia. Data client tidak ditampilkan.</p><div class="schedule-grid" id="public-schedule-list"><p class="hint">Memuat jadwal...</p></div></div>
+</section>
+
+<section class="book" id="form">
+<style>
+.book{padding:44px 0 24px}
+.book-card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:20px 16px 22px;box-shadow:6px 6px 0 var(--shadow);display:grid;gap:18px}
+.field{display:grid;gap:6px;font-weight:800;font-size:14px}
+.field input,.field select,.field textarea{width:100%;min-height:50px;border:2.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:500 16px 'Plus Jakarta Sans',system-ui,sans-serif}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.8}
+.field textarea{border:2.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;resize:vertical}
+.hint{font-weight:600;font-size:13px;color:var(--muted);line-height:1.5}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;cursor:pointer}
+.check input{flex:none;width:26px;height:26px;margin:1px 0 0;accent-color:var(--fox)}
+.pv-label{font-weight:800;font-size:14px;margin-bottom:6px}
+.msg{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:2.5px dashed var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.7;font-weight:600}
+.actions{display:grid;gap:14px}
+.btn[aria-disabled="true"]{opacity:.55}
+.status{min-height:1.5em;font-weight:800;font-size:14px;color:var(--fox-ink)}
+.status.err{background:var(--sun);color:var(--on-fox);border-radius:10px;padding:8px 12px}
+</style>
+<div class="wrap">
+<h2>Booking sesi foto</h2>
+<p class="sub">Jika kakak berminat, silakan isi form berikut. Boleh dikosongkan dulu dan dilengkapi langsung di DM.</p>
+<form class="book-card" id="bookform" autocomplete="on" novalidate>
+<label class="field" for="f-type">Jenis sesi
+<select id="f-type" name="type"><option value="event">Event Session</option><option value="private">Private Session</option></select></label>
+<label class="field" for="f-nama">Nama panggung
+<input type="text" id="f-nama" name="nama" maxlength="80" placeholder="Nama kamu"></label>
+<label class="field" for="f-ig">Instagram
+<input type="text" id="f-ig" name="instagram" maxlength="50" placeholder="@username" autocapitalize="none"></label>
+<label class="field" for="f-cosplay">Cosplay apa?
+<input type="text" id="f-cosplay" name="cosplay" maxlength="140" placeholder="Karakter dan judul series"></label>
+<label class="field" for="f-orang">Jumlah orang
+<select id="f-orang" name="participants"><option value="">Pilih jumlah</option><option>1 orang (Solo)</option><option>2 orang (Pair)</option><option>3 orang (Grup)</option><option>4 orang (Grup)</option><option>5 orang atau lebih (Grup)</option></select></label>
+<div id="event-fields">
+<label class="field" for="f-event">Pilih event
+<select id="f-event"><option value="">Memuat event...</option></select></label>
+<label class="field" for="f-slot">Pilih slot (30 menit)
+<select id="f-slot" disabled><option value="">Pilih event terlebih dahulu</option></select></label>
+<p class="hint" id="event-venue"></p>
+</div>
+<div id="private-fields" hidden>
+<label class="field" for="f-date">Tanggal yang diinginkan<input type="date" id="f-date"></label>
+<label class="field" for="f-time">Jam mulai<input type="time" id="f-time"></label>
+<label class="field" for="f-duration">Durasi yang diinginkan<select id="f-duration"><option value="30">30 menit</option><option value="60">1 jam</option><option value="90">1,5 jam</option><option value="120">2 jam</option><option value="150">2,5 jam</option><option value="180">3 jam</option><option value="240">4 jam</option></select></label>
+<label class="field" for="f-venue-status">Status venue<select id="f-venue-status"><option value="Belum ditentukan">Belum ditentukan</option><option value="Sudah ada venue">Sudah ada venue</option><option value="Butuh diskusi">Butuh diskusi</option></select></label>
+<label class="field" for="f-venue">Lokasi / venue (jika ada)<input type="text" id="f-venue" maxlength="180" placeholder="Nama tempat atau area"></label>
+</div>
+<label class="field" for="f-notes">Catatan tambahan (opsional)<textarea id="f-notes" rows="3" maxlength="600" placeholder="Konsep, properti khusus, dan request lainnya"></textarea></label>
+<label class="check" for="f-setuju"><input type="checkbox" id="f-setuju" name="setuju"><span>Aku sudah baca dan setuju dengan T&amp;C di atas.</span></label>
+<div class="actions"><button type="submit" class="btn" id="submit-book">Kirim pengajuan booking</button><p class="status" id="status" role="status" aria-live="polite"></p><div class="row" id="ticket-result" hidden><strong>Pengajuan berhasil diterima!</strong><p id="ticket-detail"></p><p class="hint">Simpan nomor tiket ini. Admin akan memeriksa pengajuan dan menghubungi kamu melalui Instagram.</p></div><p class="hint">Pengajuan belum menjadi booking final sampai dikonfirmasi admin. Untuk pembayaran, admin akan menghubungi melalui DM.</p></div>
+<input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+</form>
+</div>
+</section>
+
+</main>
+
+<footer>
+<style>
+footer{padding:12px 0 112px;text-align:center;font-size:14px;color:var(--muted);font-weight:600}
+footer a{color:var(--fox-ink);font-weight:800}
+</style>
+<div class="wrap">
+<p>Belum sempat isi form? Mampir ke <a id="ig-link" href="https://www.instagram.com/kameko_foxie/" target="_blank" rel="noopener noreferrer">@kameko_foxie</a> di Instagram.</p>
+</div>
+</footer>
+
+<div class="dock" id="dock">
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none;transition:transform .25s,opacity .25s}
+.dock .btn{pointer-events:auto;width:min(100%,420px)}
+.dock.hide{transform:translateY(130%);opacity:0}
+.dock.hide .btn{pointer-events:none}
+</style>
+<button type="button" class="btn" data-go="form">Isi form booking</button>
+</div>
+
+<dialog id="lb" aria-label="Foto portofolio">
+<style>
+#lb{padding:0;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(94vw,720px);max-height:94vh;box-shadow:6px 6px 0 var(--shadow);overflow:hidden}
+#lb::backdrop{background:rgba(10,8,25,.78)}
+.lb-in{padding:12px;display:grid;gap:10px}
+.lb-img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px;object-fit:contain;background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.lb-cap{font-weight:800;text-align:center;min-height:1.4em}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-bar .btn{min-height:44px;padding:0 16px;box-shadow:3px 3px 0 var(--shadow)}
+.lb-n{font-weight:800;font-size:14px;color:var(--muted)}
+</style>
+<div class="lb-in">
+<img class="lb-img" id="lb-img" alt="">
+<p class="lb-cap" id="lb-cap"></p>
+<div class="lb-bar">
+<button type="button" class="btn alt" id="lb-prev" aria-label="Foto sebelumnya">&#8249;</button>
+<span class="lb-n" id="lb-n"></span>
+<button type="button" class="btn alt" id="lb-next" aria-label="Foto berikutnya">&#8250;</button>
+<button type="button" class="btn" id="lb-close">Tutup</button>
+</div>
+</div>
+</dialog>
+
+<noscript><p style="padding:24px;text-align:center">Aktifkan JavaScript untuk melihat halaman ini.</p></noscript>
+
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function rich(s, tag) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<' + tag + '>$1</' + tag + '>'); }
+  function goTo(el) { if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
+
+  var ig = 'kameko_foxie', photos = [], KEY = 'kf-content-v1', lastJson = '';
+
+  /* ---------- Isi halaman dari API ---------- */
+  function render(c) {
+    ig = c.site.ig;
+
+    var b = g('banner');
+    if (c.banner.on && c.banner.text) { g('banner-text').textContent = c.banner.text; b.hidden = false; } else { b.hidden = true; }
+
+    g('h-tag').textContent = c.hero.tag;
+    g('h-title').innerHTML = rich(c.hero.title, 'em');
+    g('h-paras').innerHTML = c.hero.paragraphs.map(function (p) { return '<p>' + rich(p, 'strong') + '</p>'; }).join('');
+
+    photos = c.portfolio;
+    g('portofolio').hidden = !photos.length;
+    g('grid').innerHTML = photos.map(function (p, i) {
+      var dim = p.w && p.h ? ' width="' + p.w + '" height="' + p.h + '"' : '';
+      return '<button type="button" class="shot" data-i="' + i + '" aria-label="Perbesar foto' + (p.caption ? ': ' + esc(p.caption) : '') + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(p.url) + '" alt="' + esc(p.caption || 'Foto portofolio') + '"' + dim + '>' +
+        (p.caption ? '<span class="cap">' + esc(p.caption) + '</span>' : '') + '</button>';
+    }).join('');
+
+    g('paket').hidden = !c.packages.length;
+    g('pk-grid').innerHTML = c.packages.map(function (p) {
+      return '<div class="pk"><h3>' + esc(p.name) + '</h3>' + (p.price ? '<div class="pr">' + esc(p.price) + '</div>' : '') + (p.desc ? '<p>' + esc(p.desc) + '</p>' : '') + '</div>';
+    }).join('');
+
+    g('facts-sec').hidden = !c.facts.length;
+    g('facts').innerHTML = c.facts.map(function (f) { return '<div class="fact"><b>' + esc(f.value) + '</b><span>' + esc(f.label) + '</span></div>'; }).join('');
+
+    g('aturan').hidden = !(c.rules.length || c.closing);
+    g('chips').hidden = !c.rules.length;
+    g('tog').hidden = !c.rules.length;
+    g('chips').innerHTML = c.rules.map(function (r, i) {
+      var t = r.title.length > 20 ? r.title.slice(0, 19) + '\u2026' : r.title;
+      return '<button type="button" class="chip" data-rule="r' + (i + 1) + '"><i>' + (i + 1) + '</i>' + esc(t) + '</button>';
+    }).join('');
+    g('rules-list').innerHTML = c.rules.map(function (r, i) {
+      return '<details class="rule" id="r' + (i + 1) + '" open><summary><span class="num">' + (i + 1) + '</span>' + esc(r.title) + '</summary><ul>' +
+        r.items.map(function (t) { return '<li>' + rich(t, 'strong') + '</li>'; }).join('') + '</ul></details>';
+    }).join('');
+    g('closing').hidden = !c.closing;
+    g('closing').textContent = c.closing;
+    [].slice.call(document.querySelectorAll('.rule')).forEach(function (r) { r.addEventListener('toggle', syncTog); });
+    syncTog();
+
+    var cta = g('cta2');
+    if (photos.length) { cta.textContent = 'Lihat portofolio'; cta.setAttribute('data-go', 'portofolio'); }
+    else { cta.textContent = 'Baca aturannya'; cta.setAttribute('data-go', 'aturan'); }
+
+    g('send').href = 'https://ig.me/m/' + ig;
+    g('ig-link').href = 'https://www.instagram.com/' + ig + '/';
+    g('ig-link').textContent = '@' + ig;
+
+    document.body.classList.add('ready');
+  }
+
+  function load() {
+    var cached = '';
+    try { cached = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (cached) { try { render(JSON.parse(cached)); lastJson = cached; } catch (e) {} }
+    fetch('/api/content', { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.text(); })
+      .then(function (t) {
+        if (t === lastJson) return;
+        render(JSON.parse(t)); lastJson = t;
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+      })
+      .catch(function () {
+        if (!lastJson) {
+          g('h-title').textContent = 'Halaman belum bisa dimuat';
+          g('h-paras').innerHTML = '<p>Coba muat ulang beberapa saat lagi ya kak.</p>';
+          document.body.classList.add('ready');
+        }
+      });
+  }
+
+  /* ---------- Tombol loncat, chip, buka/ciutkan ---------- */
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-go]');
+    if (go) { goTo(g(go.getAttribute('data-go'))); return; }
+    var chip = e.target.closest('[data-rule]');
+    if (chip) { var r = g(chip.getAttribute('data-rule')); if (r) { r.open = true; goTo(r); } return; }
+    var shot = e.target.closest('.shot');
+    if (shot) { openLb(+shot.getAttribute('data-i')); }
+  });
+  var tog = g('tog');
+  function allRules() { return [].slice.call(document.querySelectorAll('.rule')); }
+  function syncTog() {
+    var rs = allRules(), allOpen = rs.every(function (r) { return r.open; });
+    tog.textContent = allOpen ? 'Ciutkan semua' : 'Buka semua';
+    tog.setAttribute('aria-pressed', allOpen ? 'false' : 'true');
+  }
+  tog.addEventListener('click', function () {
+    var rs = allRules(), allOpen = rs.every(function (r) { return r.open; });
+    rs.forEach(function (r) { r.open = !allOpen; });
+    syncTog();
+  });
+
+  /* ---------- Lightbox foto ---------- */
+  var lb = g('lb'), cur = 0, x0 = null;
+  function showPhoto(i) {
+    if (!photos.length) return;
+    cur = (i + photos.length) % photos.length;
+    var p = photos[cur];
+    g('lb-img').src = p.url; g('lb-img').alt = p.caption || 'Foto portofolio';
+    g('lb-cap').textContent = p.caption || '';
+    g('lb-n').textContent = (cur + 1) + ' / ' + photos.length;
+  }
+  function openLb(i) { showPhoto(i); if (!lb.open) { if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); } }
+  g('lb-prev').addEventListener('click', function () { showPhoto(cur - 1); });
+  g('lb-next').addEventListener('click', function () { showPhoto(cur + 1); });
+  g('lb-close').addEventListener('click', function () { lb.close(); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') showPhoto(cur - 1);
+    if (e.key === 'ArrowRight') showPhoto(cur + 1);
+  });
+  lb.addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) showPhoto(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* ---------- Booking online ---------- */
+  var status = g('status'), bookingForm = g('bookform');
+  var eventCache = [];
+  function say(t, err) { status.textContent = t; status.className = 'status' + (err ? ' err' : ''); }
+  function selectedEvent() { return eventCache.find(function (e) { return e.id === g('f-event').value; }); }
+  function renderSlots() {
+    var ev = selectedEvent(), sel = g('f-slot');
+    sel.innerHTML = '';
+    if (!ev) { sel.add(new Option('Tidak ada event tersedia', '')); sel.disabled = true; g('event-venue').textContent = ''; return; }
+    sel.add(new Option('Pilih jam sesi', ''));
+    ev.slots.forEach(function (slot) { var label = slot.startTime + '–' + slot.endTime + (slot.status === 'booked' ? ' · BOOKED' : ' · Available'); var opt = new Option(label, slot.startTime); opt.disabled = slot.status !== 'available'; sel.add(opt); });
+    sel.disabled = false; g('event-venue').textContent = ev.date + ' · ' + ev.venue;
+  }
+  function renderPublicSchedule() {
+    var el = g('public-schedule-list');
+    if (!eventCache.length) { el.innerHTML = '<p class="hint">Belum ada event yang dibuka. Pantau Instagram untuk informasi berikutnya.</p>'; return; }
+    el.innerHTML = eventCache.map(function(ev) { return '<article class="schedule-event"><h3>'+esc(ev.name)+'</h3><p class="hint">'+esc(ev.date)+' · '+esc(ev.startTime)+'–'+esc(ev.endTime)+' · '+esc(ev.venue)+'</p><div class="schedule-slots">'+ev.slots.map(function(slot){return '<div class="schedule-slot '+(slot.status==='booked'?'booked':'available')+'">'+esc(slot.startTime)+'–'+esc(slot.endTime)+'<br>'+(slot.status==='booked'?'BOOKED':'AVAILABLE')+'</div>';}).join('')+'</div></article>'; }).join('');
+  }
+  async function loadEvents() {
+    var sel = g('f-event');
+    try {
+      var r = await fetch('/api/events', { headers: { Accept: 'application/json' } });
+      var data = await r.json(); if (!r.ok) throw new Error(data.error || 'Gagal memuat event.');
+      eventCache = data.events || []; renderPublicSchedule(); sel.innerHTML = '';
+      if (!eventCache.length) { sel.add(new Option('Belum ada event dibuka', '')); g('f-slot').innerHTML = '<option value="">Belum ada slot</option>'; g('f-slot').disabled = true; return; }
+      sel.add(new Option('Pilih event', ''));
+      eventCache.forEach(function (ev) { sel.add(new Option(ev.name + ' · ' + ev.date, ev.id)); });
+      renderSlots();
+    } catch (e) { sel.innerHTML = '<option value="">Jadwal belum bisa dimuat</option>'; say(e.message, true); }
+  }
+  g('f-type').addEventListener('change', function () {
+    var priv = this.value === 'private'; g('private-fields').hidden = !priv; g('event-fields').hidden = priv; say('');
+  });
+  g('f-event').addEventListener('change', renderSlots);
+  bookingForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!g('f-setuju').checked) { say('Centang persetujuan T&C dulu ya kak.', true); return; }
+    var type = g('f-type').value;
+    var payload = { type: type, clientName: g('f-nama').value.trim(), instagram: g('f-ig').value.trim(), cosplay: g('f-cosplay').value.trim(), participants: g('f-orang').value, notes: g('f-notes').value.trim(), agreed: true, website: g('f-website').value };
+    if (type === 'event') { payload.eventId = g('f-event').value; payload.startTime = g('f-slot').value; }
+    else { payload.date = g('f-date').value; payload.startTime = g('f-time').value; payload.duration = Number(g('f-duration').value); payload.venue = g('f-venue').value.trim(); payload.venueStatus = g('f-venue-status').value; }
+    if (!payload.clientName || !payload.instagram || !payload.cosplay || !payload.participants || (type === 'event' && (!payload.eventId || !payload.startTime)) || (type === 'private' && (!payload.date || !payload.startTime))) { say('Lengkapi semua informasi wajib dan pilihan jadwal ya kak.', true); return; }
+    var btn = g('submit-book'); btn.disabled = true; btn.textContent = 'Mengirim...'; say('');
+    try {
+      var r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      var data = await r.json(); if (!r.ok) throw new Error(data.error || 'Booking gagal dikirim.');
+      g('ticket-detail').textContent = data.ticket.id + ' · ' + data.ticket.date + ' · ' + data.ticket.startTime + '–' + data.ticket.endTime;
+      g('ticket-result').hidden = false; say('Pengajuan berhasil dikirim. Simpan nomor tiket kamu ya!');
+      bookingForm.reset(); g('private-fields').hidden = true; g('event-fields').hidden = false; await loadEvents();
+    } catch (er) { say(er.message, true); if (/Slot baru saja/.test(er.message)) await loadEvents(); }
+    finally { btn.disabled = false; btn.textContent = 'Kirim pengajuan booking'; }
+  });
+  loadEvents();
+
+  /* ---------- Tombol melayang ---------- */
+  var dock = g('dock');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (en) { dock.classList.toggle('hide', en.isIntersecting); });
+    }, { threshold: 0.15 }).observe(g('form'));
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>
