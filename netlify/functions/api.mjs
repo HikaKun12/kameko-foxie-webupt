@@ -1,7 +1,7 @@
 // Satu-satunya "backend" website: isi web, login admin, unggah foto, dan penyaji foto.
 // Tidak perlu diubah.
 import { getStore } from '@netlify/blobs';
-import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
+import { createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
 
 export const config = { path: '/api/*' };
 
@@ -201,9 +201,11 @@ function cleanBooking(b) {
     name: str(b.name, 80).trim(), cosplay: str(b.cosplay, 120).trim(), people: str(b.people, 40).trim(),
     venue: str(b.venue, 120).trim(), note: str(b.note, 400).trim(),
     eventId: str(b.eventId, 40), ticket: str(b.ticket, 20).trim(),
-    status: b.status === 'done' ? 'done' : 'booked',
+    status: ['done', 'cancelled'].includes(b.status) ? b.status : 'booked',
+    stampAwarded: b.stampAwarded === true, rewardCard: CARDID.test(String(b.rewardCard || '')) ? String(b.rewardCard) : '', couponCode: str(b.couponCode, 40), couponIssuedByBooking: b.couponIssuedByBooking === true,
     pk: ident(b.pk, ''), pkg: str(b.pkg, 60).trim(), price: money(b.price),
     card: CARDID.test(String(b.card)) ? String(b.card) : '', reward: [5, 10].includes(Number(b.reward)) ? Number(b.reward) : 0,
+    customer_id: /^[a-f0-9-]{36}$/i.test(String(b.customer_id || '')) ? String(b.customer_id) : '',
   };
 }
 function genSlots(from, to, dur) {
@@ -214,8 +216,10 @@ function genSlots(from, to, dur) {
 }
 function cleanEvent(e) {
   e = e && typeof e === 'object' ? e : {};
-  const dur = durOf(e.dur), from = hhmm(e.from), to = hhmm(e.to);
-  const slots = from && to && mins(to) > mins(from) ? genSlots(from, to, dur) : [...new Set(arr(e.slots, 60).map(hhmm).filter(Boolean))].sort();
+  const dur = 30, from = hhmm(e.from), to = hhmm(e.to);
+  const oldSlots = [...new Set(arr(e.slots, 60).map(hhmm).filter(Boolean))].sort();
+  const slots = from && to && mins(to) > mins(from) ? genSlots(from, to, dur)
+    : oldSlots.length ? genSlots(oldSlots[0], clk(mins(oldSlots[oldSlots.length - 1]) + dur), dur) : [];
   return {
     id: str(e.id, 40) || rid(), title: str(e.title, 80).trim(), date: ymd(e.date), dur, from, to, slots,
     venue: str(e.venue, 120).trim(), note: str(e.note, 300).trim(),
@@ -250,7 +254,6 @@ const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCardId = () => Array.from(randomBytes(10), (x) => ABC[x % 32]).join('');
 const baseOf = (p) => p.base || digits(p.price);
 const effOf = (p) => { const b = baseOf(p); return p.disc > 0 && p.disc < b ? p.disc : b; };
-const nname = (v) => String(v || '').toLowerCase().replace(/[@\s]/g, '');
 async function pkgInfo() {
   let ct; try { ct = sanitize(await readContent()); } catch (e) { ct = sanitize(null); }
   const free = ct.packages.find((p) => p.id === ct.loyalty.freeId) || null;
@@ -287,21 +290,138 @@ async function applyStamp(b, add, list) {
       for (const k of Object.keys(c.claimed)) if (c.claimed[k] === b.id) delete c.claimed[k];
       await putCard(c);
     }
+    if (b.rewardCard && b.rewardCard !== b.card) {
+      const rc = await getCard(b.rewardCard);
+      if (rc) { for (const k of Object.keys(rc.claimed)) if (rc.claimed[k] === b.id) delete rc.claimed[k]; await putCard(rc); }
+    }
     return { id: c.id, stamps: c.stamps };
   }
   let c = b.card ? await resolveCard(b.card) : null;
-  if (!c && nname(b.name)) {
-    const mate = list.find((o) => o.id !== b.id && o.card && nname(o.name) === nname(b.name));
-    if (mate) c = await resolveCard(mate.card);
-  }
+  // Identitas reward hanya berasal dari customer_id / kartu yang terhubung.
+  // Nama pemesan dan nama karakter cosplay tidak pernah dipakai untuk menggabungkan kartu.
   if (!c) c = blankCard();
   const had = c.tickets.includes(b.id);
-  if (b.reward && !had && c.stamps >= b.reward && !c.claimed[b.reward]) c.claimed[b.reward] = b.id;
+  if (b.reward && !had && c.stamps >= b.reward && !c.claimed[b.reward]) { c.claimed[b.reward] = b.id; b.rewardCard = c.id; }
   if (!had && c.stamps >= 10 && c.claimed[10]) { const nc = blankCard(); c.next = nc.id; await putCard(c); c = nc; }
   if (!c.tickets.includes(b.id)) { c.tickets.push(b.id); c.stamps = Math.min(10, c.stamps + 1); }
   b.card = c.id; await putCard(c);
   return { id: c.id, stamps: c.stamps };
 }
+/* ---------- Identitas pelanggan, kupon, panduan, dan aktivitas ---------- */
+const CUSTOMER_TOKEN = /^[A-Za-z0-9_-]{40,100}$/;
+const tokenHash = (token) => createHash('sha256').update(String(token)).digest('hex');
+function customerCookie(req) { const m = /(?:^|;\s*)kf_customer=([A-Za-z0-9_-]{40,100})(?:;|$)/.exec(req.headers.get('cookie') || ''); return m ? m[1] : ''; }
+const customerKey = (id) => 'customer/' + id + '.json';
+async function getCustomerByToken(token) {
+  if (!CUSTOMER_TOKEN.test(String(token || ''))) return null;
+  const st = store(), id = await st.get('customer-token/' + tokenHash(token));
+  if (!id || !/^[a-f0-9-]{36}$/i.test(id)) return null;
+  const c = await st.get(customerKey(id), { type: 'json' });
+  return c && typeof c === 'object' ? c : null;
+}
+async function createCoupon(customerId) {
+  for (let i = 0; i < 8; i++) {
+    const code = 'KF-' + randomBytes(5).toString('hex').toUpperCase();
+    const reserved = await store().set('coupon-code/' + code, customerId, { onlyIfNew: true });
+    if (reserved.modified) return { code, used: false, revoked: false, created: Date.now(), booking_id: '' };
+  }
+  throw new Error('Kode kupon belum bisa dibuat. Coba lagi.');
+}
+async function initCustomer() {
+  const token = randomBytes(36).toString('base64url');
+  const id = randomUUID();
+  const card = blankCard();
+  const c = { customer_id: id, card: card.id, coupon: null, created: Date.now(), tutorialDone: false, lastActive: Date.now(), device: 'unknown' };
+  const st = store();
+  await st.setJSON(customerKey(id), c, { onlyIfNew: true });
+  await putCard({ ...card, customer_id: id });
+  await st.set('customer-token/' + tokenHash(token), id, { onlyIfNew: true });
+  return { token, customer: { customer_id: id, card: card.id, coupon: c.coupon, stamps: 0, tutorialDone: false } };
+}
+function deviceType(ua) {
+  ua = String(ua || '');
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
+  if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'smartphone';
+  return 'desktop';
+}
+async function customerApi(req) {
+  if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
+  let body = {}; try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
+  try {
+    if (body.action === 'init') {
+      let token = customerCookie(req), c = await getCustomerByToken(token);
+      if (!c) { const created = await initCustomer(); const ua = deviceType(req.headers.get('user-agent')); await store().setJSON('activity/' + created.customer.customer_id + '.json', { customer_id: created.customer.customer_id, device: ua, lastActive: Date.now(), tutorialDone: false }); const response = json({ ok: true, customer: Object.assign({}, created.customer, { device: ua }) }); response.headers.append('Set-Cookie', 'kf_customer=' + created.token + '; Path=/; Max-Age=31536000; HttpOnly' + (new URL(req.url).protocol === 'https:' ? '; Secure' : '') + '; SameSite=Strict'); return response; }
+      c.lastActive = Date.now(); c.device = deviceType(req.headers.get('user-agent'));
+      await store().setJSON(customerKey(c.customer_id), c);
+      await store().setJSON('activity/' + c.customer_id + '.json', { customer_id: c.customer_id, device: c.device, lastActive: c.lastActive, tutorialDone: !!c.tutorialDone });
+      const cardData = await resolveCard(c.card);
+      return json({ ok: true, customer: { customer_id: c.customer_id, card: cardData ? cardData.id : c.card, coupon: c.coupon, stamps: cardData ? cardData.stamps : 0, tutorialDone: !!c.tutorialDone } });
+    }
+    const c = await getCustomerByToken(customerCookie(req));
+    if (!c) return json({ error: 'Sesi pelanggan tidak valid.' }, 401);
+    c.lastActive = Date.now(); c.device = deviceType(req.headers.get('user-agent'));
+    if (body.action === 'activity') {
+      if (body.event === 'tutorial_done') c.tutorialDone = true;
+      await store().setJSON(customerKey(c.customer_id), c);
+      await store().setJSON('activity/' + c.customer_id + '.json', { customer_id: c.customer_id, device: c.device, lastActive: c.lastActive, tutorialDone: !!c.tutorialDone });
+      return json({ ok: true, tutorialDone: !!c.tutorialDone });
+    }
+    if (body.action === 'link_card') {
+      let cardId = String(body.card || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!CARDID.test(cardId) && body.ticket) {
+        const ticket = str(body.ticket, 20).trim().toUpperCase();
+        const booking = (await readSched(false)).bookings.find((x) => x.ticket === ticket);
+        if (booking && booking.status === 'done') cardId = booking.card || '';
+      }
+      const card = await resolveCard(cardId);
+      if (!card) return json({ error: 'Kartu lama tidak ditemukan. Pastikan kode atau tiket benar.' }, 404);
+      if (card.customer_id && card.customer_id !== c.customer_id) return json({ error: 'Kartu ini sudah terhubung dengan pelanggan lain.' }, 409);
+      const old = await getCard(c.card);
+      if (old && old.id !== card.id && old.stamps === 0 && !(old.tickets || []).length) await store().delete('card/' + old.id + '.json');
+      card.customer_id = c.customer_id; await putCard(card); c.card = card.id;
+      await store().setJSON(customerKey(c.customer_id), c);
+      return json({ ok: true, customer: { customer_id: c.customer_id, card: card.id, stamps: card.stamps, coupon: c.coupon, tutorialDone: !!c.tutorialDone } });
+    }
+    if (body.action === 'profile') {
+      const card = await resolveCard(c.card);
+      return json({ ok: true, customer: { customer_id: c.customer_id, coupon: c.coupon, card: card ? card.id : c.card, stamps: card ? card.stamps : 0, tutorialDone: !!c.tutorialDone } });
+    }
+    return json({ error: 'Aksi tidak dikenali.' }, 400);
+  } catch (e) { console.error('customer gagal:', e && e.message); return json({ error: explain(e) }, 500); }
+}
+const DEFAULT_GUIDE = [
+  { id: 'about', title: 'Apa itu Kameko Foxie?', body: 'Kameko Foxie adalah layanan fotografi cosplay. Pilih sesi, tentukan jadwal, lalu isi detail booking.', image: '' },
+  { id: 'booking', title: 'Cara melakukan booking', body: 'Pilih tanggal dan jam yang tersedia, isi nama, karakter, paket, lalu setujui aturan sebelum membuat tiket.', image: '' },
+  { id: 'session', title: 'Private Session & Event Session', body: 'Private Session mengikuti jadwal privat yang dibuka. Event Session menggunakan slot acara berdurasi 30 menit.', image: '' },
+  { id: 'coupon', title: 'Apa itu kupon?', body: 'Kupon memiliki kode unik milik pelanggan. Simpan kode dan gunakan sesuai ketentuan promo yang berlaku.', image: '' },
+  { id: 'stamp', title: 'Apa itu stamp?', body: 'Setiap booking yang berhasil langsung mendapat satu stamp agar bisa langsung disimpan sebagai bukti. Jika jadwal dibatalkan admin, stamp dari booking tersebut akan ditarik kembali.', image: '' },
+  { id: 'redeem', title: 'Cara menggunakan kupon', body: 'Sampaikan kode kupon kepada admin saat menghubungi Kameko Foxie. Admin akan memeriksa status dan ketentuannya.', image: '' },
+  { id: 'proof', title: 'Bukti booking dan kupon', body: 'Unduh tiket dan kupon setelah booking, lalu simpan di perangkatmu sebagai bukti cadangan.', image: '' },
+  { id: 'important', title: 'Informasi penting', body: 'Booking baru tercatat setelah server mengonfirmasi. Periksa kembali tanggal, jam, dan detail sebelum mengirim.', image: '' },
+];
+async function guideApi(req) {
+  if (req.method !== 'GET') return json({ error: 'Metode tidak didukung.' }, 405);
+  const guide = await store().get('guide.json', { type: 'json' });
+  return json({ ok: true, guide: Array.isArray(guide) ? guide : DEFAULT_GUIDE });
+}
+async function acquireDateLock() {
+  // Satu lock global melindungi dokumen jadwal utuh dari lost update antar tanggal.
+  const key = 'booking-lock/schedule', token = randomBytes(16).toString('hex'), value = { token, created: Date.now() };
+  const st = store(), first = await st.setJSON(key, value, { onlyIfNew: true });
+  if (first.modified) return { key, token };
+  // Pulihkan lock yang tertinggal karena function mati sebelum finally berjalan.
+  const old = await st.getWithMetadata(key, { type: 'json' });
+  if (old && old.data && Date.now() - Number(old.data.created || 0) > 10 * 60 * 1000) {
+    const swapped = await st.setJSON(key, value, { onlyIfMatch: old.etag });
+    if (swapped.modified) return { key, token };
+  }
+  return null;
+}
+async function releaseDateLock(lock) {
+  if (!lock) return;
+  try { const current = await store().get(lock.key, { type: 'json' }); if (current && current.token === lock.token) await store().delete(lock.key); } catch (e) {}
+}
+
 /* POST /api/card : cek kartu stamp (pakai kode kartu atau no. tiket) */
 async function cardApi(req) {
   if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
@@ -314,7 +434,7 @@ async function cardApi(req) {
     const t = str(body.ticket, 20).trim().toUpperCase();
     const b = (await readSched(false)).bookings.find((x) => String(x.ticket).toUpperCase() === t);
     if (!b) return json({ error: 'Nomor tiket tidak ditemukan.' }, 404);
-    if (b.status !== 'done' || !b.card) return json({ error: 'Sesi di tiket ini belum ditandai selesai, jadi stampnya belum masuk. Coba lagi nanti ya kak.' }, 404);
+    if (!['booked', 'done'].includes(b.status) || !b.card || !b.stampAwarded) return json({ error: 'Stamp dari tiket ini tidak tersedia. Jika booking dibatalkan, stamp ikut ditarik kembali.' }, 404);
     c = await resolveCard(b.card);
   }
   if (!c) return json({ error: 'Kartu tidak ditemukan.' }, 404);
@@ -358,40 +478,66 @@ async function logoFile() {
 const envKey = (k) => (globalThis.Netlify && Netlify.env && Netlify.env.get(k)) || process.env[k];
 async function booking(req) {
   if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
-  let body = {};
-  try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
+  let body = {}; try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
   const m = /^KF1\.([A-Za-z0-9_-]{8,3000})$/.exec(String((body && body.code) || ''));
   if (!m) return json({ error: 'Kode tiket tidak valid.' }, 400);
-  let o = null;
-  try { o = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); } catch (e) {}
+  let o = null; try { o = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); } catch (e) {}
   if (!o || typeof o !== 'object') return json({ error: 'Kode tiket tidak valid.' }, 400);
-  const b = cleanBooking({ type: o.t, date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, note: o.x, ticket: o.i, eventId: o.e, pk: o.k, card: o.cd, reward: o.rw });
+  const customer = await getCustomerByToken(customerCookie(req));
+  if (!customer) return json({ error: 'Sesi pelanggan tidak valid. Muat ulang halaman lalu coba lagi.' }, 401);
+  const b = cleanBooking({ id: o.i, type: o.t, date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, note: o.x, ticket: o.i, eventId: o.e, pk: o.k, card: customer.card, customer_id: customer.customer_id, reward: o.rw });
   if (b.type === 'block' || !b.date || !b.start || !b.name) return json({ error: 'Data tiket belum lengkap.' }, 400);
-  const key = envKey('RESEND_API_KEY');
-  if (!key) return json({ ok: false, code: 'no_mail', error: 'Pengiriman otomatis belum diaktifkan.' }, 503);
-  const st = store();
-  const ip = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'x';
-  const rk = 'rl/' + createHash('sha256').update(ip).digest('hex').slice(0, 16) + '-' + Math.floor(Date.now() / 3600e3);
-  let n = 0;
-  try { n = Number(await st.get(rk)) || 0; } catch (e) {}
-  if (n >= 6) return json({ error: 'Terlalu banyak percobaan. Coba lagi nanti.', code: 'limit' }, 429);
-  try { await st.set(rk, String(n + 1)); } catch (e) {}
-  const sc = await readSched(false);
-  if (!sc.settings.email) return json({ ok: false, code: 'no_mail', error: 'Email admin belum diatur.' }, 503);
-  if (clash(sc.bookings, { ...b, id: 'new' })) return json({ error: 'Jam itu sudah terisi.', code: 'taken' }, 409);
-  const cardNow = b.card ? await resolveCard(b.card) : null;
-  const pr = priceFor(b, await pkgInfo(), cardNow, slotsN(sc, b));
-  const text = ['Tiket booking baru', '', 'No. tiket: ' + b.ticket, 'Jenis: ' + b.type, 'Tanggal: ' + b.date, 'Jam: ' + b.start + ' - ' + clk(mins(b.start) + b.dur) + ' WIB',
-    'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people, 'Venue: ' + b.venue, 'Catatan: ' + b.note, 'Paket: ' + (pr.pkg || '-'), 'Harga: ' + (pr.price ? rp(pr.price) : pr.reward ? 'GRATIS (hadiah kartu ' + pr.reward + ' stamp)' : '-'), 'Kartu stamp: ' + (cardNow ? cardNow.id : '-'), '', 'Kode tiket (tempel di admin/jadwal):', m[0]].join('\n');
+  if (b.date < wib() || (b.date === wib() && mins(b.start) <= (() => { const d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); })())) return json({ error: 'Tanggal atau jam booking sudah lewat.' }, 409);
+  const lock = await acquireDateLock();
+  if (!lock) return json({ error: 'Jadwal sedang diproses pelanggan lain. Tunggu sebentar lalu coba lagi.' }, 409);
+  let sc, pr;
   try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'Kameko Foxie <onboarding@resend.dev>', to: [sc.settings.email], subject: 'Tiket Booking ' + b.ticket + ' - ' + b.name, text }),
-    });
-    if (!r.ok) { console.error('resend gagal:', r.status, (await r.text()).slice(0, 300)); return json({ ok: false, code: 'no_mail', error: 'Email gagal dikirim.' }, 502); }
-  } catch (e) { console.error('resend error:', e && e.message); return json({ ok: false, code: 'no_mail', error: 'Email gagal dikirim.' }, 502); }
-  return json({ ok: true });
+    sc = await readSched(true);
+    if (b.type === 'event') {
+      const ev = sc.events.find((x) => x.id === b.eventId && x.date === b.date);
+      if (!ev || ev.dur !== 30 || !ev.slots.includes(b.start) || b.dur < 30 || b.dur % 30 !== 0) return json({ error: 'Slot Event Session tidak valid. Pilih slot 30 menit yang tersedia.' }, 409);
+      const selected = ev.slots.indexOf(b.start);
+      for (let i = 0; i < b.dur / 30; i++) if (!ev.slots[selected + i]) return json({ error: 'Jumlah slot yang dipilih melebihi jadwal event.' }, 409);
+    }
+    if (sc.bookings.some((x) => x.ticket === b.ticket)) return json({ error: 'Tiket ini sudah pernah dikirim.', code: 'duplicate' }, 409);
+    if (clash(sc.bookings, { ...b, id: 'new' })) return json({ error: 'Jam itu sudah terisi.', code: 'taken' }, 409);
+    const st = store();
+    const customerRecord = await st.get(customerKey(customer.customer_id), { type: 'json' }) || customer;
+    if (!customerRecord.coupon || customerRecord.coupon.revoked) customerRecord.coupon = await createCoupon(customer.customer_id);
+    if (!customerRecord.coupon.booking_id) customerRecord.coupon.booking_id = b.id;
+    b.couponCode = customerRecord.coupon.code;
+    b.couponIssuedByBooking = customerRecord.coupon.booking_id === b.id;
+    const cardNow = await resolveCard(customerRecord.card || customer.card);
+    pr = priceFor(b, await pkgInfo(), cardNow, slotsN(sc, b));
+    b.pkg = pr.pkg; b.price = pr.price; b.reward = pr.reward;
+    const stamp = await applyStamp(b, true, sc.bookings);
+    b.stampAwarded = !!stamp;
+    if (b.card) customerRecord.card = b.card;
+    customerRecord.lastActive = Date.now();
+    try {
+      await st.setJSON(customerKey(customer.customer_id), customerRecord);
+      sc.bookings.push(b);
+      await writeSched(sc);
+    } catch (e) {
+      if (b.stampAwarded) await applyStamp(b, false, sc.bookings).catch(() => {});
+      if (b.couponIssuedByBooking && customerRecord.coupon) { customerRecord.coupon.revoked = true; customerRecord.coupon.revokedAt = Date.now(); await st.setJSON(customerKey(customer.customer_id), customerRecord).catch(() => {}); }
+      throw e;
+    }
+  } finally { await releaseDateLock(lock); }
+  const key = envKey('RESEND_API_KEY');
+  const text = ['Tiket booking baru', '', 'No. tiket: ' + b.ticket, 'Jenis: ' + b.type, 'Tanggal: ' + b.date, 'Jam: ' + b.start + ' - ' + clk(mins(b.start) + b.dur) + ' WIB',
+    'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people, 'Venue: ' + b.venue, 'Catatan: ' + b.note, 'Paket: ' + (pr.pkg || '-'), 'Harga: ' + (pr.price ? rp(pr.price) : pr.reward ? 'GRATIS (hadiah kartu ' + pr.reward + ' stamp)' : '-'), 'Customer ID: ' + customer.customer_id, 'Kupon: ' + (b.couponCode || customer.coupon.code), 'Kartu stamp: ' + b.card + (b.stampAwarded ? ' (stamp langsung masuk)' : '')].join('\n');
+  let mailSent = false;
+  if (key && sc.settings.email) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'Kameko Foxie <onboarding@resend.dev>', to: [sc.settings.email], subject: 'Tiket Booking ' + b.ticket + ' - ' + b.name, text }) });
+      mailSent = r.ok;
+      if (!r.ok) console.error('resend gagal:', r.status, (await r.text()).slice(0, 300));
+    } catch (e) { console.error('resend error:', e && e.message); }
+  }
+  const latestCustomer = await store().get(customerKey(customer.customer_id), { type: 'json' }) || customer;
+  const latestCard = await resolveCard(latestCustomer.card);
+  return json({ ok: true, saved: true, mailSent, booking: { id: b.id, ticket: b.ticket, date: b.date, start: b.start, dur: b.dur, type: b.type }, customer: { customer_id: customer.customer_id, coupon: latestCustomer.coupon, card: latestCustomer.card, stamps: latestCard ? latestCard.stamps : 0 } });
 }
 
 /* ---------- Jawaban ---------- */
@@ -495,57 +641,127 @@ async function admin(req) {
         return json({ ok: true });
       }
 
+      case 'customer_load': {
+        const st = store(), out = [];
+        const listed = await st.list({ prefix: 'customer/' });
+        for (const item of listed.blobs || []) { const c = await st.get(item.key, { type: 'json' }); if (c) { const cd = await resolveCard(c.card); out.push({ customer_id: c.customer_id, card: cd ? cd.id : c.card, stamps: cd ? cd.stamps : 0, coupon: c.coupon, created: c.created, lastActive: c.lastActive, device: c.device, tutorialDone: !!c.tutorialDone }); } }
+        return json({ ok: true, customers: out.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0)) });
+      }
+      case 'coupon_status': {
+        const id = str(body.customer_id, 50);
+        if (!/^[a-f0-9-]{36}$/i.test(id)) return json({ error: 'Customer ID tidak valid.' }, 400);
+        const c = await store().get(customerKey(id), { type: 'json' });
+        if (!c || !c.coupon) return json({ error: 'Pelanggan tidak ditemukan.' }, 404);
+        if (c.coupon.revoked) return json({ error: 'Kupon ini sudah hangus karena booking dibatalkan.' }, 409);
+        c.coupon.used = body.used === true;
+        c.coupon.usedAt = c.coupon.used ? Date.now() : 0;
+        await store().setJSON(customerKey(id), c);
+        return json({ ok: true, coupon: c.coupon });
+      }
+      case 'guide_load': {
+        const guide = await store().get('guide.json', { type: 'json' });
+        return json({ ok: true, guide: Array.isArray(guide) ? guide : DEFAULT_GUIDE });
+      }
+      case 'guide_save': {
+        const guide = arr(body.guide, 40).map((x, i) => ({ id: str(x && x.id, 40) || 'guide-' + i, title: str(x && x.title, 100).trim(), body: str(x && x.body, 2000).trim(), image: link(x && x.image) })).filter((x) => x.title && x.body);
+        await store().setJSON('guide.json', guide);
+        return json({ ok: true, guide });
+      }
+      case 'activity_load': {
+        const st = store(), listed = await st.list({ prefix: 'activity/' }), out = [];
+        for (const item of listed.blobs || []) { const a = await st.get(item.key, { type: 'json' }); if (a) out.push(a); }
+        return json({ ok: true, activity: out.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0)) });
+      }
       case 'sched_load':
         return json({ ok: true, ...(await readSched(true)) });
 
       case 'sched_save': {
-        const s = await readSched(true);
         const b = cleanBooking(body.booking);
         if (!b.date || !b.start) return json({ error: 'Tanggal dan jam wajib diisi.' }, 400);
-        if (b.ticket && s.bookings.some((o) => o.ticket === b.ticket && o.id !== b.id)) return json({ error: 'Tiket ' + b.ticket + ' sudah pernah diinput.' }, 409);
-        const o = clash(s.bookings, b);
-        if (o) return json({ error: 'Bentrok dengan ' + (o.name || 'jadwal lain') + ' (' + o.start + ' - ' + clk(mins(o.start) + o.dur) + ').' }, 409);
-        const i = s.bookings.findIndex((x) => x.id === b.id);
-        if (i < 0 && b.pk) { const cd = b.card ? await resolveCard(b.card) : null; const pr = priceFor(b, await pkgInfo(), cd, slotsN(s, b)); b.pkg = pr.pkg; b.price = pr.price; b.reward = pr.reward; }
-        if (i >= 0) s.bookings[i] = b; else s.bookings.push(b);
-        await writeSched(s);
-        return json({ ok: true, bookings: s.bookings });
+        const lock = await acquireDateLock();
+        if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try {
+          const s = await readSched(true);
+          if (b.type === 'event') {
+            const ev = s.events.find((x) => x.id === b.eventId && x.date === b.date);
+            if (!ev || ev.dur !== 30 || !ev.slots.includes(b.start) || b.dur < 30 || b.dur % 30 !== 0) return json({ error: 'Event Session harus memakai slot 30 menit yang valid.' }, 409);
+          }
+          if (b.ticket && s.bookings.some((o) => o.ticket === b.ticket && o.id !== b.id)) return json({ error: 'Tiket ' + b.ticket + ' sudah pernah diinput.' }, 409);
+          const o = clash(s.bookings, b);
+          if (o) return json({ error: 'Bentrok dengan ' + (o.name || 'jadwal lain') + ' (' + o.start + ' - ' + clk(mins(o.start) + o.dur) + ').' }, 409);
+          const i = s.bookings.findIndex((x) => x.id === b.id);
+          if (i >= 0) {
+            const old = s.bookings[i];
+            b.customer_id = old.customer_id; b.card = old.card; b.stampAwarded = old.stampAwarded; b.rewardCard = old.rewardCard;
+            b.couponCode = old.couponCode; b.couponIssuedByBooking = old.couponIssuedByBooking;
+          }
+          if (i < 0 && b.pk) { const cd = b.card ? await resolveCard(b.card) : null; const pr = priceFor(b, await pkgInfo(), cd, slotsN(s, b)); b.pkg = pr.pkg; b.price = pr.price; b.reward = pr.reward; }
+          if (i >= 0) s.bookings[i] = b; else s.bookings.push(b);
+          await writeSched(s);
+          return json({ ok: true, bookings: s.bookings });
+        } finally { await releaseDateLock(lock); }
       }
 
       case 'sched_status': {
-        const s = await readSched(true);
-        const b = s.bookings.find((x) => x.id === body.id);
-        if (!b) return json({ error: 'Jadwal tidak ditemukan.' }, 404);
-        b.status = body.status === 'done' ? 'done' : 'booked';
-        const o = clash(s.bookings, b);
-        if (o) return json({ error: 'Tidak bisa dibuka lagi: bentrok dengan ' + (o.name || 'jadwal lain') + '.' }, 409);
-        let st = null;
-        if (b.type !== 'block') { try { st = await applyStamp(b, b.status === 'done', s.bookings); } catch (e) { console.error('stamp gagal:', e && e.message); } }
-        await writeSched(s);
-        return json({ ok: true, bookings: s.bookings, stamp: st });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try {
+          const s = await readSched(true), b = s.bookings.find((x) => x.id === body.id);
+          if (!b) return json({ error: 'Jadwal tidak ditemukan.' }, 404);
+          const nextStatus = body.status === 'cancelled' ? 'cancelled' : body.status === 'done' ? 'done' : 'booked';
+          const cardBefore = b.card ? await getCard(b.card) : null;
+          const rewardCardBefore = b.rewardCard && b.rewardCard !== b.card ? await getCard(b.rewardCard) : null;
+          const customerBefore = b.customer_id ? await store().get(customerKey(b.customer_id), { type: 'json' }) : null;
+          let couponRevoked = false;
+          if (b.status === 'cancelled' && nextStatus !== 'cancelled') return json({ error: 'Booking yang sudah dibatalkan tidak bisa diaktifkan kembali. Buat jadwal baru jika diperlukan.' }, 409);
+          if (nextStatus === 'done' && b.type !== 'block' && !b.stampAwarded) {
+            await applyStamp(b, true, s.bookings);
+            b.stampAwarded = true;
+            if (b.customer_id) { const cr = await store().get(customerKey(b.customer_id), { type: 'json' }); if (cr && b.card) { cr.card = b.card; await store().setJSON(customerKey(b.customer_id), cr); } }
+          }
+          if (nextStatus === 'cancelled' && b.status !== 'cancelled') {
+            if (b.type !== 'block' && b.stampAwarded) {
+              await applyStamp(b, false, s.bookings);
+              b.stampAwarded = false;
+            }
+            if (b.customer_id && b.couponCode) {
+              const customerRecord = await store().get(customerKey(b.customer_id), { type: 'json' });
+              if (customerRecord && customerRecord.coupon && customerRecord.coupon.code === b.couponCode && !customerRecord.coupon.revoked) {
+                customerRecord.coupon.revoked = true;
+                customerRecord.coupon.revokedAt = Date.now();
+                customerRecord.coupon.revokeReason = 'booking_cancelled';
+                await store().setJSON(customerKey(b.customer_id), customerRecord);
+                couponRevoked = true;
+              }
+            }
+            b.cancelledAt = Date.now();
+          }
+          b.status = nextStatus;
+          const o = nextStatus === 'booked' ? clash(s.bookings, b) : null;
+          if (o) return json({ error: 'Tidak bisa dibuka lagi: bentrok dengan ' + (o.name || 'jadwal lain') + '.' }, 409);
+          try { await writeSched(s); }
+          catch (e) { if (cardBefore) await putCard(cardBefore).catch(() => {}); if (rewardCardBefore) await putCard(rewardCardBefore).catch(() => {}); if (customerBefore) await store().setJSON(customerKey(b.customer_id), customerBefore).catch(() => {}); throw e; }
+          return json({ ok: true, bookings: s.bookings, stamp: b.card ? (await resolveCard(b.card) ? { id: b.card, stamps: (await resolveCard(b.card)).stamps } : null) : null, cancelled: nextStatus === 'cancelled', couponRevoked });
+        } finally { await releaseDateLock(lock); }
       }
 
       case 'sched_delete': {
-        const s = await readSched(true);
-        s.bookings = s.bookings.filter((x) => x.id !== body.id);
-        await writeSched(s);
-        return json({ ok: true, bookings: s.bookings });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try { const s = await readSched(true); const target = s.bookings.find((x) => x.id === body.id); if (target && target.status === 'booked' && target.type !== 'block') return json({ error: 'Batalkan booking terlebih dahulu agar stamp dan kupon ikut diproses dengan benar.' }, 409); s.bookings = s.bookings.filter((x) => x.id !== body.id); await writeSched(s); return json({ ok: true, bookings: s.bookings }); }
+        finally { await releaseDateLock(lock); }
       }
 
       case 'events_save': {
-        const s = await readSched(true);
-        s.events = arr(body.events, 100).map(cleanEvent).filter((e) => e.title && e.date);
-        await writeSched(s);
-        return json({ ok: true, events: s.events });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try { const s = await readSched(true); s.events = arr(body.events, 100).map(cleanEvent).filter((e) => e.title && e.date); await writeSched(s); return json({ ok: true, events: s.events }); }
+        finally { await releaseDateLock(lock); }
       }
 
       case 'settings_save': {
-        const s = await readSched(true);
         const email = str(body.email, 120).trim();
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Format email belum benar.' }, 400);
-        s.settings.email = email;
-        await writeSched(s);
-        return json({ ok: true, settings: s.settings });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try { const s = await readSched(true); s.settings.email = email; await writeSched(s); return json({ ok: true, settings: s.settings }); }
+        finally { await releaseDateLock(lock); }
       }
 
       case 'logo_upload': {
@@ -554,11 +770,13 @@ async function admin(req) {
         const buf = Buffer.from(m[1], 'base64');
         if (buf.length > 600 * 1024) return json({ error: 'Logo terlalu besar.' }, 413);
         if (!(buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47)) return json({ error: 'Berkas bukan PNG yang valid.' }, 400);
-        const s = await readSched(true);
-        await store().set('logo.png', buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-        s.settings.logo = '/api/logo.png?v=' + Date.now();
-        await writeSched(s);
-        return json({ ok: true, settings: s.settings });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try {
+          const s = await readSched(true);
+          await store().set('logo.png', buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+          s.settings.logo = '/api/logo.png?v=' + Date.now(); await writeSched(s);
+          return json({ ok: true, settings: s.settings });
+        } finally { await releaseDateLock(lock); }
       }
 
       case 'poster_upload': {
@@ -573,11 +791,9 @@ async function admin(req) {
       }
 
       case 'logo_delete': {
-        const s = await readSched(true);
-        s.settings.logo = '';
-        await writeSched(s);
-        try { await store().delete('logo.png'); } catch (e) {}
-        return json({ ok: true, settings: s.settings });
+        const lock = await acquireDateLock(); if (!lock) return json({ error: 'Jadwal sedang diproses. Coba lagi sebentar.' }, 409);
+        try { const s = await readSched(true); s.settings.logo = ''; await writeSched(s); try { await store().delete('logo.png'); } catch (e) {} return json({ ok: true, settings: s.settings }); }
+        finally { await releaseDateLock(lock); }
       }
 
       default:
@@ -596,6 +812,8 @@ export default async (req) => {
   if (pathname === '/api/admin') return admin(req);
   if (pathname === '/api/schedule') return schedule(req);
   if (pathname === '/api/booking') return booking(req);
+  if (pathname === '/api/customer') return customerApi(req);
+  if (pathname === '/api/guide') return guideApi(req);
   if (pathname === '/api/card') return cardApi(req);
   if (pathname === '/api/logo.png') return logoFile();
   const pm = POSTER_URL.exec(pathname);
