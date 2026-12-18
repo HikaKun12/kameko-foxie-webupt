@@ -1,7 +1,7 @@
 // Satu-satunya "backend" website: isi web, login admin, unggah foto, dan penyaji foto.
 // Tidak perlu diubah.
 import { getStore } from '@netlify/blobs';
-import { createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
 
 export const config = { path: '/api/*' };
 
@@ -308,35 +308,33 @@ async function applyStamp(b, add, list) {
   return { id: c.id, stamps: c.stamps };
 }
 /* ---------- Identitas pelanggan, kupon, panduan, dan aktivitas ---------- */
-const CUSTOMER_TOKEN = /^[A-Za-z0-9_-]{40,100}$/;
-const tokenHash = (token) => createHash('sha256').update(String(token)).digest('hex');
-function customerCookie(req) { const m = /(?:^|;\s*)kf_customer=([A-Za-z0-9_-]{40,100})(?:;|$)/.exec(req.headers.get('cookie') || ''); return m ? m[1] : ''; }
 const customerKey = (id) => 'customer/' + id + '.json';
-async function getCustomerByToken(token) {
-  if (!CUSTOMER_TOKEN.test(String(token || ''))) return null;
-  const st = store(), id = await st.get('customer-token/' + tokenHash(token));
-  if (!id || !/^[a-f0-9-]{36}$/i.test(id)) return null;
-  const c = await st.get(customerKey(id), { type: 'json' });
-  return c && typeof c === 'object' ? c : null;
-}
 async function createCoupon(customerId) {
   for (let i = 0; i < 8; i++) {
-    const code = 'KF-' + randomBytes(5).toString('hex').toUpperCase();
+    const code = 'KF-' + randomBytes(8).toString('hex').toUpperCase();
     const reserved = await store().set('coupon-code/' + code, customerId, { onlyIfNew: true });
     if (reserved.modified) return { code, used: false, revoked: false, created: Date.now(), booking_id: '' };
   }
   throw new Error('Kode kupon belum bisa dibuat. Coba lagi.');
 }
+async function getCustomerByCoupon(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (!/^KF-[A-F0-9]{10,32}$/.test(code)) return null;
+  const id = await store().get('coupon-code/' + code);
+  if (!id || !/^[a-f0-9-]{36}$/i.test(String(id))) return null;
+  const c = await store().get(customerKey(id), { type: 'json' });
+  if (!c || !c.coupon || c.coupon.code !== code || c.coupon.revoked) return null;
+  return c;
+}
+
 async function initCustomer() {
-  const token = randomBytes(36).toString('base64url');
   const id = randomUUID();
   const card = blankCard();
   const c = { customer_id: id, card: card.id, coupon: null, created: Date.now(), tutorialDone: false, lastActive: Date.now(), device: 'unknown' };
   const st = store();
   await st.setJSON(customerKey(id), c, { onlyIfNew: true });
   await putCard({ ...card, customer_id: id });
-  await st.set('customer-token/' + tokenHash(token), id, { onlyIfNew: true });
-  return { token, customer: { customer_id: id, card: card.id, coupon: c.coupon, stamps: 0, tutorialDone: false } };
+  return { customer: { customer_id: id, card: card.id, coupon: c.coupon, stamps: 0, tutorialDone: false } };
 }
 function deviceType(ua) {
   ua = String(ua || '');
@@ -348,52 +346,25 @@ async function customerApi(req) {
   if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
   let body = {}; try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
   try {
-    if (body.action === 'init') {
-      let token = customerCookie(req), c = await getCustomerByToken(token);
-      if (!c) { const created = await initCustomer(); const ua = deviceType(req.headers.get('user-agent')); await store().setJSON('activity/' + created.customer.customer_id + '.json', { customer_id: created.customer.customer_id, device: ua, lastActive: Date.now(), tutorialDone: false }); const response = json({ ok: true, customer: Object.assign({}, created.customer, { device: ua }) }); response.headers.append('Set-Cookie', 'kf_customer=' + created.token + '; Path=/; Max-Age=31536000; HttpOnly' + (new URL(req.url).protocol === 'https:' ? '; Secure' : '') + '; SameSite=Strict'); return response; }
-      c.lastActive = Date.now(); c.device = deviceType(req.headers.get('user-agent'));
+    if (body.action === 'init') return json({ ok: true, customer: null, identityMode: 'coupon-code' });
+    if (body.action === 'recover') {
+      const c = await getCustomerByCoupon(body.code);
+      if (!c) return json({ error: 'Kode kupon tidak ditemukan atau sudah tidak berlaku.' }, 404);
+      c.lastActive = Date.now();
       await store().setJSON(customerKey(c.customer_id), c);
-      await store().setJSON('activity/' + c.customer_id + '.json', { customer_id: c.customer_id, device: c.device, lastActive: c.lastActive, tutorialDone: !!c.tutorialDone });
-      const cardData = await resolveCard(c.card);
-      return json({ ok: true, customer: { customer_id: c.customer_id, card: cardData ? cardData.id : c.card, coupon: c.coupon, stamps: cardData ? cardData.stamps : 0, tutorialDone: !!c.tutorialDone } });
-    }
-    const c = await getCustomerByToken(customerCookie(req));
-    if (!c) return json({ error: 'Sesi pelanggan tidak valid.' }, 401);
-    c.lastActive = Date.now(); c.device = deviceType(req.headers.get('user-agent'));
-    if (body.action === 'activity') {
-      if (body.event === 'tutorial_done') c.tutorialDone = true;
-      await store().setJSON(customerKey(c.customer_id), c);
-      await store().setJSON('activity/' + c.customer_id + '.json', { customer_id: c.customer_id, device: c.device, lastActive: c.lastActive, tutorialDone: !!c.tutorialDone });
-      return json({ ok: true, tutorialDone: !!c.tutorialDone });
-    }
-    if (body.action === 'link_card') {
-      let cardId = String(body.card || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!CARDID.test(cardId) && body.ticket) {
-        const ticket = str(body.ticket, 20).trim().toUpperCase();
-        const booking = (await readSched(false)).bookings.find((x) => x.ticket === ticket);
-        if (booking && booking.status === 'done') cardId = booking.card || '';
-      }
-      const card = await resolveCard(cardId);
-      if (!card) return json({ error: 'Kartu lama tidak ditemukan. Pastikan kode atau tiket benar.' }, 404);
-      if (card.customer_id && card.customer_id !== c.customer_id) return json({ error: 'Kartu ini sudah terhubung dengan pelanggan lain.' }, 409);
-      const old = await getCard(c.card);
-      if (old && old.id !== card.id && old.stamps === 0 && !(old.tickets || []).length) await store().delete('card/' + old.id + '.json');
-      card.customer_id = c.customer_id; await putCard(card); c.card = card.id;
-      await store().setJSON(customerKey(c.customer_id), c);
-      return json({ ok: true, customer: { customer_id: c.customer_id, card: card.id, stamps: card.stamps, coupon: c.coupon, tutorialDone: !!c.tutorialDone } });
-    }
-    if (body.action === 'profile') {
       const card = await resolveCard(c.card);
       return json({ ok: true, customer: { customer_id: c.customer_id, coupon: c.coupon, card: card ? card.id : c.card, stamps: card ? card.stamps : 0, tutorialDone: !!c.tutorialDone } });
     }
+    if (body.action === 'activity') return json({ ok: true, tutorialDone: false });
     return json({ error: 'Aksi tidak dikenali.' }, 400);
   } catch (e) { console.error('customer gagal:', e && e.message); return json({ error: explain(e) }, 500); }
 }
+
 const DEFAULT_GUIDE = [
   { id: 'about', title: 'Apa itu Kameko Foxie?', body: 'Kameko Foxie adalah layanan fotografi cosplay. Pilih sesi, tentukan jadwal, lalu isi detail booking.', image: '' },
   { id: 'booking', title: 'Cara melakukan booking', body: 'Pilih tanggal dan jam yang tersedia, isi nama, karakter, paket, lalu setujui aturan sebelum membuat tiket.', image: '' },
   { id: 'session', title: 'Private Session & Event Session', body: 'Private Session mengikuti jadwal privat yang dibuka. Event Session menggunakan slot acara berdurasi 30 menit.', image: '' },
-  { id: 'coupon', title: 'Apa itu kupon?', body: 'Kupon memiliki kode unik milik pelanggan. Simpan kode dan gunakan sesuai ketentuan promo yang berlaku.', image: '' },
+  { id: 'coupon', title: 'Apa itu kupon?', body: 'Kupon memiliki kode unik pribadi. Simpan baik-baik: kode ini juga menjadi kunci untuk membuka reward dari perangkat lain, tanpa PIN, email, atau nomor HP.', image: '' },
   { id: 'stamp', title: 'Apa itu stamp?', body: 'Setiap booking yang berhasil langsung mendapat satu stamp agar bisa langsung disimpan sebagai bukti. Jika jadwal dibatalkan admin, stamp dari booking tersebut akan ditarik kembali.', image: '' },
   { id: 'redeem', title: 'Cara menggunakan kupon', body: 'Sampaikan kode kupon kepada admin saat menghubungi Kameko Foxie. Admin akan memeriksa status dan ketentuannya.', image: '' },
   { id: 'proof', title: 'Bukti booking dan kupon', body: 'Unduh tiket dan kupon setelah booking, lalu simpan di perangkatmu sebagai bukti cadangan.', image: '' },
@@ -474,18 +445,43 @@ async function logoFile() {
 }
 
 
-/* POST /api/booking : tiket dari client, dikirim otomatis ke email admin lewat Resend */
+/* Kode tiket ditandatangani server agar payload tidak bisa diedit setelah dibuat. */
 const envKey = (k) => (globalThis.Netlify && Netlify.env && Netlify.env.get(k)) || process.env[k];
+function ticketSignature(encoded) {
+  const secret = envKey('TICKET_SECRET') || envKey('ADMIN_PASSWORD');
+  if (!secret) return '';
+  return createHmac('sha256', String(secret)).update(encoded).digest('base64url');
+}
+async function ticketApi(req) {
+  if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
+  let body = {}; try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
+  if (!body.ticket || typeof body.ticket !== 'object' || Array.isArray(body.ticket)) return json({ error: 'Data tiket tidak valid.' }, 400);
+  const secret = envKey('TICKET_SECRET') || envKey('ADMIN_PASSWORD');
+  if (!secret) return json({ error: 'TICKET_SECRET atau ADMIN_PASSWORD belum diatur di Netlify.' }, 503);
+  const raw = JSON.stringify(body.ticket);
+  if (raw.length > 2200) return json({ error: 'Data tiket terlalu panjang.' }, 413);
+  const encoded = Buffer.from(raw).toString('base64url');
+  const signature = ticketSignature(encoded);
+  return json({ ok: true, code: 'KF1.' + encoded + '.' + signature });
+}
 async function booking(req) {
   if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
   let body = {}; try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
-  const m = /^KF1\.([A-Za-z0-9_-]{8,3000})$/.exec(String((body && body.code) || ''));
-  if (!m) return json({ error: 'Kode tiket tidak valid.' }, 400);
+  const m = /^KF1\.([A-Za-z0-9_-]{8,3000})\.([A-Za-z0-9_-]{40,100})$/.exec(String((body && body.code) || ''));
+  if (!m) return json({ error: 'Kode tiket tidak valid atau masih memakai format lama. Buat tiket baru dari halaman booking.' }, 400);
+  const expectedSignature = ticketSignature(m[1]);
+  const givenSignature = Buffer.from(m[2]);
+  const expectedBuffer = Buffer.from(expectedSignature || '');
+  if (!expectedSignature || givenSignature.length !== expectedBuffer.length || !timingSafeEqual(givenSignature, expectedBuffer)) return json({ error: 'Tanda tangan tiket tidak valid. Buat ulang tiket dari halaman booking.' }, 401);
   let o = null; try { o = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); } catch (e) {}
   if (!o || typeof o !== 'object') return json({ error: 'Kode tiket tidak valid.' }, 400);
-  const customer = await getCustomerByToken(customerCookie(req));
-  if (!customer) return json({ error: 'Sesi pelanggan tidak valid. Muat ulang halaman lalu coba lagi.' }, 401);
-  const b = cleanBooking({ id: o.i, type: o.t, date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, note: o.x, ticket: o.i, eventId: o.e, pk: o.k, card: customer.card, customer_id: customer.customer_id, reward: o.rw });
+  const suppliedCoupon = String(o.cc || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  let customer = null;
+  if (suppliedCoupon) {
+    customer = await getCustomerByCoupon(suppliedCoupon);
+    if (!customer) return json({ error: 'Kode kupon tidak ditemukan atau sudah tidak berlaku. Periksa kembali kode yang dimasukkan.' }, 404);
+  }
+  const b = cleanBooking({ id: o.i, type: o.t, date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, note: o.x, ticket: o.i, eventId: o.e, pk: o.k, card: customer ? customer.card : '', customer_id: customer ? customer.customer_id : '', reward: o.rw });
   if (b.type === 'block' || !b.date || !b.start || !b.name) return json({ error: 'Data tiket belum lengkap.' }, 400);
   if (b.date < wib() || (b.date === wib() && mins(b.start) <= (() => { const d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); })())) return json({ error: 'Tanggal atau jam booking sudah lewat.' }, 409);
   const lock = await acquireDateLock();
@@ -501,6 +497,9 @@ async function booking(req) {
     }
     if (sc.bookings.some((x) => x.ticket === b.ticket)) return json({ error: 'Tiket ini sudah pernah dikirim.', code: 'duplicate' }, 409);
     if (clash(sc.bookings, { ...b, id: 'new' })) return json({ error: 'Jam itu sudah terisi.', code: 'taken' }, 409);
+    if (!customer) customer = (await initCustomer()).customer;
+    b.customer_id = customer.customer_id;
+    b.card = customer.card;
     const st = store();
     const customerRecord = await st.get(customerKey(customer.customer_id), { type: 'json' }) || customer;
     if (!customerRecord.coupon || customerRecord.coupon.revoked) customerRecord.coupon = await createCoupon(customer.customer_id);
@@ -524,9 +523,10 @@ async function booking(req) {
       throw e;
     }
   } finally { await releaseDateLock(lock); }
+  try { await store().setJSON('activity/' + customer.customer_id + '.json', { customer_id: customer.customer_id, device: deviceType(req.headers.get('user-agent')), lastActive: Date.now(), tutorialDone: !!customer.tutorialDone }); } catch (e) { console.error('activity pelanggan gagal:', e && e.message); }
   const key = envKey('RESEND_API_KEY');
   const text = ['Tiket booking baru', '', 'No. tiket: ' + b.ticket, 'Jenis: ' + b.type, 'Tanggal: ' + b.date, 'Jam: ' + b.start + ' - ' + clk(mins(b.start) + b.dur) + ' WIB',
-    'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people, 'Venue: ' + b.venue, 'Catatan: ' + b.note, 'Paket: ' + (pr.pkg || '-'), 'Harga: ' + (pr.price ? rp(pr.price) : pr.reward ? 'GRATIS (hadiah kartu ' + pr.reward + ' stamp)' : '-'), 'Customer ID: ' + customer.customer_id, 'Kupon: ' + (b.couponCode || customer.coupon.code), 'Kartu stamp: ' + b.card + (b.stampAwarded ? ' (stamp langsung masuk)' : '')].join('\n');
+    'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people, 'Venue: ' + b.venue, 'Catatan: ' + b.note, 'Paket: ' + (pr.pkg || '-'), 'Harga: ' + (pr.price ? rp(pr.price) : pr.reward ? 'GRATIS (hadiah kartu ' + pr.reward + ' stamp)' : '-'), 'Customer ID: ' + customer.customer_id, 'Kupon: ' + (b.couponCode || customer.coupon.code), 'Akses reward lintas perangkat: gunakan kode kupon ini.', 'Kartu stamp: ' + b.card + (b.stampAwarded ? ' (stamp langsung masuk)' : '')].join('\n');
   let mailSent = false;
   if (key && sc.settings.email) {
     try {
@@ -811,6 +811,7 @@ export default async (req) => {
   if (pathname === '/api/content') return content(req);
   if (pathname === '/api/admin') return admin(req);
   if (pathname === '/api/schedule') return schedule(req);
+  if (pathname === '/api/ticket') return ticketApi(req);
   if (pathname === '/api/booking') return booking(req);
   if (pathname === '/api/customer') return customerApi(req);
   if (pathname === '/api/guide') return guideApi(req);
