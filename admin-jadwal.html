@@ -39,9 +39,9 @@ textarea{resize:vertical}
 table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1.5px solid color-mix(in srgb,var(--line) 25%,transparent);vertical-align:top}
 th{background:var(--sun);color:var(--on-fox);font-weight:800;position:sticky;top:0;white-space:nowrap}
-tr.done td{opacity:.55}
+tr.done td{opacity:.55}tr.cancelled td{opacity:.55;text-decoration:line-through}tr.cancelled td:last-child{text-decoration:none}
 .bd{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;font-weight:800;background:var(--bg);white-space:nowrap}
-.bd.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.bd.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.bd.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;min-width:230px}
 .hint{font-size:13px;color:var(--muted);font-weight:600}
 .err{color:var(--bad);font-weight:800;font-size:14px}
@@ -54,6 +54,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
 .toast.bad{background:var(--bad);color:#fff}
 .lg{width:96px;height:96px;object-fit:contain;border:2.5px dashed var(--line);border-radius:14px;background:var(--bg)}
 .pv{width:100%;height:auto;border:2.5px solid var(--line);border-radius:12px}
+.cancel-fx{position:fixed;inset:0;z-index:200;background:rgba(12,8,28,.78);display:grid;place-items:center;overflow:hidden;animation:fxFade 1.5s ease forwards}.dust-ticket{position:relative;width:min(78vw,320px);padding:24px 14px;border:3px dashed #1B1534;border-radius:14px;background:#FFD23F;color:#1B1534;text-align:center;box-shadow:7px 7px 0 #000;animation:couponDust 1.25s cubic-bezier(.45,0,.8,.4) forwards}.dust-ticket b{display:block;font:400 22px 'Dela Gothic One',sans-serif;letter-spacing:1px}.dust-ticket small{font-weight:800}.dust-ticket em{display:block;margin-top:10px;font-style:normal;font-weight:900;color:#B42318}.dust-bit{position:absolute;left:50%;top:50%;width:12px;height:12px;background:#FFD23F;border:2px solid #fff;animation:dustFly 1.1s ease-out forwards;animation-delay:var(--delay);transform:rotate(var(--rot))}@keyframes couponDust{0%{opacity:1;transform:scale(1) rotate(0)}35%{transform:scale(1.08) rotate(-5deg)}100%{opacity:0;transform:translateY(65px) scale(.15) rotate(28deg);filter:blur(5px)}}@keyframes dustFly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(240deg) scale(.1)}}@keyframes fxFade{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){.cancel-fx,.dust-ticket,.dust-bit{animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
 <div class="tabs" role="tablist">
 <button type="button" class="on" data-tab="jadwal">Jadwal</button>
 <button type="button" data-tab="event">Event</button>
-<button type="button" data-tab="set">Pengaturan</button>
+<button type="button" data-tab="set">Pengaturan</button><button type="button" data-tab="pelanggan">Pelanggan &amp; Reward</button><button type="button" data-tab="panduan">Panduan</button><button type="button" data-tab="aktivitas">Aktivitas</button>
 </div>
 
 <section id="tab-jadwal">
@@ -93,6 +94,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
 <div class="row" style="margin-bottom:12px">
 <button type="button" class="chip on" data-f="up">Mendatang</button>
 <button type="button" class="chip" data-f="done">Selesai</button>
+<button type="button" class="chip" data-f="cancelled">Dibatalkan</button>
 <button type="button" class="chip" data-f="all">Semua</button>
 </div>
 <div class="tw"><table>
@@ -102,8 +104,18 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
 <p class="hint" id="empty" hidden style="padding:16px 0">Belum ada jadwal di tampilan ini.</p>
 </section>
 
+<section id="tab-pelanggan" hidden>
+<div class="card"><h2>Data pelanggan &amp; reward</h2><p class="hint">Identitas pelanggan terpisah dari nama pemesan dan karakter cosplay.</p><div class="tw"><table style="min-width:760px"><thead><tr><th>Customer ID</th><th>Kartu stamp</th><th>Kupon</th><th>Status kupon</th><th>Stamp</th><th>Dibuat</th></tr></thead><tbody id="customer-tb"></tbody></table></div></div>
+</section>
+<section id="tab-panduan" hidden>
+<div class="card"><h2>Kelola materi panduan</h2><p class="hint">Edit daftar panduan dalam format JSON. Hapus item dari daftar untuk menghapusnya dari website. Ilustrasi bisa menggunakan URL gambar JPG dari media website.</p><textarea id="guide-json" rows="18" spellcheck="false"></textarea><button type="button" class="btn" id="guide-save">Simpan materi panduan</button><p class="hint" id="guide-msg"></p></div>
+</section>
+<section id="tab-aktivitas" hidden>
+<div class="card"><h2>Aktivitas pengguna</h2><p class="hint">Hanya customer ID, jenis perangkat, waktu terakhir aktif, dan status tutorial yang disimpan. Alamat IP tidak disimpan.</p><div class="tw"><table style="min-width:650px"><thead><tr><th>Perangkat</th><th>Customer ID</th><th>Terakhir aktif</th><th>Tutorial</th></tr></thead><tbody id="activity-tb"></tbody></table></div></div>
+</section>
+
 <section id="tab-event" hidden>
-<p class="hint" style="margin-bottom:12px">Event session: isi jam mulai, jam selesai, dan durasi per sesi. Slot dibuat otomatis oleh sistem (contoh: 10:00 sampai 12:00 dengan 20 menit per sesi jadi 6 slot).</p>
+<p class="hint" style="margin-bottom:12px">Event session: isi jam mulai, jam selesai, dan durasi per sesi. Slot dibuat otomatis oleh sistem (slot berdurasi tetap 30 menit (contoh: 10:00 sampai 12:00 menjadi 4 slot)).</p>
 <div id="ev-box"></div>
 <input type="file" id="ev-file" accept="image/jpeg,image/png,image/webp" hidden>
 <div class="row"><button type="button" class="btn alt" id="ev-add">+ Tambah event</button><button type="button" class="btn" id="ev-save">Simpan event</button></div>
@@ -172,6 +184,26 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
     return j;
   }
   function showLogin(m) { g('app').hidden = true; g('topnav').hidden = true; g('login-form').hidden = false; g('login-err').textContent = m || ''; g('login-err').hidden = !m; }
+  function fmtTime(v) { return v ? new Date(v).toLocaleString('id-ID') : '-'; }
+  async function loadExtra() {
+    try {
+      var c = await api('customer_load');
+      g('customer-tb').innerHTML = (c.customers || []).map(function (x) { var revoked = x.coupon && x.coupon.revoked; return '<tr><td><code>' + esc(x.customer_id) + '</code></td><td>' + esc(x.card || '-') + '</td><td><b>' + esc(x.coupon && x.coupon.code || '-') + '</b></td><td>' + (revoked ? 'Hangus' : x.coupon && x.coupon.used ? 'Terpakai' : 'Belum dipakai') + (revoked || !x.coupon ? '' : ' <button class="btn sm alt" data-coupon="' + esc(x.customer_id) + '" data-used="' + (x.coupon && x.coupon.used ? '0' : '1') + '">Ubah</button>') + '</td><td>' + esc(String(x.stamps == null ? '-' : x.stamps)) + '</td><td>' + fmtTime(x.created) + '</td></tr>'; }).join('');
+      var a = await api('activity_load');
+      g('activity-tb').innerHTML = (a.activity || []).map(function (x) { var ico = x.device === 'smartphone' ? '📱' : x.device === 'tablet' ? '📲' : '🖥️'; return '<tr><td>' + ico + ' ' + esc(x.device || 'unknown') + '</td><td><code>' + esc(x.customer_id) + '</code></td><td>' + fmtTime(x.lastActive) + '</td><td>' + (x.tutorialDone ? 'Selesai' : 'Belum') + '</td></tr>'; }).join('');
+      var gdata = await api('guide_load'); g('guide-json').value = JSON.stringify(gdata.guide || [], null, 2);
+    } catch (e) { toast(e.message, true); }
+  }
+  g('customer-tb').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-coupon]'); if (!b) return;
+    try { await api('coupon_status', { customer_id: b.getAttribute('data-coupon'), used: b.getAttribute('data-used') === '1' }); await loadExtra(); toast('Status kupon diperbarui.'); }
+    catch (er) { toast(er.message, true); }
+  });
+  g('guide-save').addEventListener('click', async function () {
+    try { var guide = JSON.parse(g('guide-json').value); if (!Array.isArray(guide)) throw new Error('Materi panduan harus berupa array JSON.'); await api('guide_save', { guide: guide }); g('guide-msg').textContent = 'Materi panduan berhasil disimpan.'; toast('Panduan diperbarui.'); }
+    catch (e) { g('guide-msg').textContent = e.message; toast(e.message, true); }
+  });
+
   async function enter() {
     try {
       var j = await api('sched_load');
@@ -179,6 +211,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
       try { sessionStorage.setItem('kf-pw', pw); if (g('remember').checked) localStorage.setItem('kf-pw', pw); } catch (e) {}
       g('login-form').hidden = true; g('app').hidden = false; g('topnav').hidden = false;
       renderAll();
+      loadExtra();
       fetch('/api/content').then(function (r) { return r.json(); }).then(function (c) { if (c && c.site && c.site.ig) ig = c.site.ig; }).catch(function () {});
     } catch (e) { showLogin(e.auth ? 'Password salah.' : e.message); }
   }
@@ -189,7 +222,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
     [].forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
-    ['jadwal', 'event', 'set'].forEach(function (t) { g('tab-' + t).hidden = t !== b.getAttribute('data-tab'); });
+    ['jadwal', 'event', 'set', 'pelanggan', 'panduan', 'aktivitas'].forEach(function (t) { g('tab-' + t).hidden = t !== b.getAttribute('data-tab'); });
   });
 
   /* ---------- Tabel jadwal ---------- */
@@ -199,29 +232,41 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
     return { id: b.ticket || ('KF-' + b.id.slice(0, 6).toUpperCase()), type: b.type, date: b.date, start: b.start, dur: b.dur, name: b.name, cosplay: b.cosplay, people: b.people, venue: b.venue, event: ev ? ev.title : '', pkg: b.pkg, priceText: b.pkg ? (b.price ? KF.rp(b.price) : (b.reward ? 'GRATIS (hadiah kartu)' : '-')) : '', slots: ev && ev.dur ? Math.max(1, Math.round(b.dur / ev.dur)) : 1 };
   }
   function renderTable() {
-    var list = D.bookings.filter(function (b) { return filter === 'all' || (filter === 'up' ? b.status === 'booked' : b.status === 'done'); })
+    var list = D.bookings.filter(function (b) { return filter === 'all' || (filter === 'up' ? b.status === 'booked' : filter === 'done' ? b.status === 'done' : b.status === 'cancelled'); })
       .sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; });
     g('empty').hidden = !!list.length;
     g('tb').innerHTML = list.map(function (b) {
-      var done = b.status === 'done';
-      return '<tr class="' + (done ? 'done' : '') + '"><td>' + esc(KF.fmtDate(b.date, true)) + '</td><td>' + b.start + ' - ' + endOf(b) + '</td><td><b>' + esc(b.name || '-') + '</b>' + (b.pkg ? '<br><small>' + esc(b.pkg) + ' · ' + (b.price ? KF.rp(b.price) : 'Gratis') + (b.reward ? ' · hadiah ' + b.reward : '') + '</small>' : '') + (b.card ? '<br><small>Kartu ' + esc(b.card) + '</small>' : '') + '</td><td><span class="bd">' + KF.TYPE[b.type] + '</span></td><td>' +
-        esc(b.cosplay) + '</td><td>' + esc(b.people) + '</td><td>' + esc(b.venue) + '</td><td><span class="bd' + (done ? ' ok' : '') + '">' + (done ? 'Selesai' : 'Terbooking') + '</span></td><td><div class="acts">' +
-        '<button class="btn sm" data-a="' + (done ? 'open' : 'done') + '" data-id="' + esc(b.id) + '">' + (done ? 'Buka lagi' : '\u2713 Selesai') + '</button>' +
-        (b.card && done ? '<button class="btn sm alt" data-a="card" data-id="' + esc(b.id) + '">Kartu</button>' : '') + (b.type === 'block' ? '' : '<button class="btn sm alt" data-a="img" data-id="' + esc(b.id) + '">Gambar</button>') +
-        '<button class="btn sm alt" data-a="edit" data-id="' + esc(b.id) + '">Edit</button>' +
-        '<button class="btn sm danger" data-a="del" data-id="' + esc(b.id) + '">Hapus</button></div></td></tr>';
+      var done = b.status === 'done', cancelled = b.status === 'cancelled';
+      return '<tr class="' + (done ? 'done' : cancelled ? 'cancelled' : '') + '"><td>' + esc(KF.fmtDate(b.date, true)) + '</td><td>' + b.start + ' - ' + endOf(b) + '</td><td><b>' + esc(b.name || '-') + '</b>' + (b.pkg ? '<br><small>' + esc(b.pkg) + ' · ' + (b.price ? KF.rp(b.price) : 'Gratis') + (b.reward ? ' · hadiah ' + b.reward : '') + '</small>' : '') + (b.card ? '<br><small>Kartu ' + esc(b.card) + '</small>' : '') + (b.customer_id ? '<br><small>Customer ' + esc(b.customer_id) + '</small>' : '') + (b.couponCode ? '<br><small>Kupon ' + esc(b.couponCode) + '</small>' : '') + '</td><td><span class="bd">' + KF.TYPE[b.type] + '</span></td><td>' +
+        esc(b.cosplay) + '</td><td>' + esc(b.people) + '</td><td>' + esc(b.venue) + '</td><td><span class="bd' + (done ? ' ok' : cancelled ? ' bad' : '') + '">' + (done ? 'Selesai' : cancelled ? 'Dibatalkan' : 'Terbooking') + '</span></td><td><div class="acts">' +
+        (cancelled ? '' : '<button class="btn sm" data-a="' + (done ? 'open' : 'done') + '" data-id="' + esc(b.id) + '">' + (done ? 'Buka lagi' : '\u2713 Selesai') + '</button>') +
+        (!cancelled && !done && b.type !== 'block' ? '<button class="btn sm danger" data-a="cancel" data-id="' + esc(b.id) + '">Batalkan</button>' : '') +
+        (b.card && !cancelled ? '<button class="btn sm alt" data-a="card" data-id="' + esc(b.id) + '">Kartu</button>' : '') + (b.type === 'block' || cancelled ? '' : '<button class="btn sm alt" data-a="img" data-id="' + esc(b.id) + '">Gambar</button>') +
+        (!cancelled ? '<button class="btn sm alt" data-a="edit" data-id="' + esc(b.id) + '">Edit</button>' : '') +
+        ((cancelled || done || b.type === 'block') ? '<button class="btn sm danger" data-a="del" data-id="' + esc(b.id) + '">Hapus</button>' : '') + '</div></td></tr>';
     }).join('');
   }
   document.querySelector('.row .chip').parentNode.addEventListener('click', function (e) {
     var c = e.target.closest('[data-f]'); if (!c) return; filter = c.getAttribute('data-f');
     [].forEach.call(document.querySelectorAll('[data-f]'), function (x) { x.classList.toggle('on', x === c); }); renderTable();
   });
+  function playCouponDust(code) {
+    var fx = document.createElement('div'); fx.className = 'cancel-fx';
+    var bits = '';
+    for (var i = 0; i < 18; i++) {
+      var angle = (Math.PI * 2 * i) / 18, dist = 90 + (i % 4) * 24;
+      bits += '<i class="dust-bit" style="--x:' + Math.round(Math.cos(angle) * dist) + 'px;--y:' + Math.round(Math.sin(angle) * dist) + 'px;--rot:' + (i * 29) + 'deg;--delay:' + (i % 5) * .025 + 's"></i>';
+    }
+    fx.innerHTML = '<div class="dust-ticket"><small>KAMEKO FOXIE · PERSONAL COUPON</small><b>' + esc(code || 'KUPON HANGUS') + '</b><em>✦ HANGUS · DIBATALKAN ✦</em></div>' + bits;
+    document.body.appendChild(fx); setTimeout(function () { fx.remove(); }, 1700);
+  }
   g('tb').addEventListener('click', async function (e) {
     var bt = e.target.closest('[data-a]'); if (!bt) return;
     var id = bt.getAttribute('data-id'), a = bt.getAttribute('data-a'), b = D.bookings.filter(function (x) { return x.id === id; })[0];
     if (!b) return;
     try {
-      if (a === 'done' || a === 'open') { var j = await api('sched_status', { id: id, status: a === 'done' ? 'done' : 'booked' }); D.bookings = j.bookings; renderTable(); toast(a === 'done' ? 'Sesi ditandai selesai.' + (j.stamp ? ' Stamp masuk ke kartu ' + j.stamp.id + ' (' + j.stamp.stamps + '/10).' : '') : 'Sesi dibuka lagi.'); }
+      if (a === 'done' || a === 'open') { var j = await api('sched_status', { id: id, status: a === 'done' ? 'done' : 'booked' }); D.bookings = j.bookings; renderTable(); toast(a === 'done' ? 'Sesi ditandai selesai.' : 'Sesi dibuka lagi.'); }
+      else if (a === 'cancel') { if (!confirm('Batalkan booking ' + (b.name || '') + '? Stamp dari booking ini akan ditarik dan kupon yang diterbitkan oleh booking ini akan hangus.')) return; var jc = await api('sched_status', { id: id, status: 'cancelled' }); D.bookings = jc.bookings; renderTable(); loadExtra(); playCouponDust(b.couponCode); toast('Booking dibatalkan. Stamp ditarik kembali.' + (jc.couponRevoked ? ' Kupon hangus.' : '')); }
       else if (a === 'del') { if (!confirm('Hapus jadwal ' + (b.name || '') + ' ini?')) return; var j2 = await api('sched_delete', { id: id }); D.bookings = j2.bookings; renderTable(); toast('Jadwal dihapus.'); }
       else if (a === 'edit') openDlg(b);
       else if (a === 'img') showImg(b);
@@ -280,22 +325,22 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
     for (var t = 0; toM(from) + t + dur <= toM(to) && o.length < 60; t += dur) o.push(KF.end(from, t));
     return o;
   }
-  function slotPv(e) { var s = e.slots || []; return s.length ? 'Slot otomatis (' + s.length + '): ' + s.join(', ') : 'Isi jam mulai, jam selesai, dan durasi per sesi, slot dibuat otomatis.'; }
+  function slotPv(e) { var s = e.slots || []; return s.length ? 'Slot otomatis (' + s.length + '): ' + s.join(', ') : 'Isi jam mulai dan jam selesai. Setiap slot berdurasi tetap 30 menit.'; }
   function renderEvents() {
     g('ev-box').innerHTML = D.events.map(function (e, i) {
       return '<div class="evc" data-i="' + i + '"><div>' + (e.poster ? '<img class="pv" style="max-width:220px;margin-bottom:8px" src="' + esc(e.poster) + '" alt="Poster">' : '') +
         '<div class="row"><button type="button" class="btn sm alt" data-up="' + i + '">' + (e.poster ? 'Ganti poster' : 'Upload poster') + '</button>' + (e.poster ? '<button type="button" class="btn sm danger" data-rp="' + i + '">Hapus poster</button>' : '') + '</div></div>' +
         '<div class="g2"><label class="f">Nama event<input data-k="title" value="' + esc(e.title) + '"></label><label class="f">Tanggal<input type="date" data-k="date" value="' + esc(e.date) + '"></label>' +
         '<label class="f">Jam mulai<input type="time" data-k="from" value="' + esc(e.from) + '"></label><label class="f">Jam selesai<input type="time" data-k="to" value="' + esc(e.to) + '"></label>' +
-        '<label class="f">Durasi per sesi (menit)<input type="number" data-k="dur" min="15" step="5" value="' + (e.dur || 20) + '"></label><label class="f">Venue<input data-k="venue" value="' + esc(e.venue) + '"></label></div>' +
+        '<label class="f">Durasi per sesi (menit)<input type="number" data-k="dur" value="30" readonly></label><label class="f">Venue<input data-k="venue" value="' + esc(e.venue) + '"></label></div>' +
         '<label class="f">Catatan<input data-k="note" value="' + esc(e.note) + '"></label><p class="hint pvs">' + esc(slotPv(e)) + '</p><div><button type="button" class="btn sm danger" data-del="' + i + '">Hapus event</button></div></div>';
     }).join('') || '<p class="hint" style="margin-bottom:12px">Belum ada event.</p>';
   }
   g('ev-box').addEventListener('input', function (e) {
     var k = e.target.getAttribute('data-k'), box = e.target.closest('[data-i]'); if (!k || !box) return;
     var ev = D.events[+box.getAttribute('data-i')];
-    ev[k] = k === 'dur' ? (+e.target.value || 20) : e.target.value;
-    if (k === 'from' || k === 'to' || k === 'dur') { ev.slots = genSlots(ev.from, ev.to, ev.dur || 20); box.querySelector('.pvs').textContent = slotPv(ev); }
+    ev[k] = k === 'dur' ? 30 : e.target.value;
+    if (k === 'from' || k === 'to' || k === 'dur') { ev.slots = genSlots(ev.from, ev.to, ev.dur || 30); box.querySelector('.pvs').textContent = slotPv(ev); }
   });
   var upIdx = -1;
   g('ev-box').addEventListener('click', function (e) {
@@ -316,7 +361,7 @@ dialog form,.dbody{padding:16px;display:grid;gap:12px}
     im.onerror = function () { toast('Gambar tidak bisa dibuka.', true); };
     im.src = url; e.target.value = '';
   });
-  g('ev-add').addEventListener('click', function () { D.events.push({ id: '', title: '', date: '', dur: 20, from: '', to: '', slots: [], venue: '', note: '', poster: '' }); renderEvents(); });
+  g('ev-add').addEventListener('click', function () { D.events.push({ id: '', title: '', date: '', dur: 30, from: '', to: '', slots: [], venue: '', note: '', poster: '' }); renderEvents(); });
   g('ev-save').addEventListener('click', async function () {
     try { var j = await api('events_save', { events: D.events }); D.events = j.events; renderEvents(); toast('Event tersimpan.'); } catch (er) { toast(er.message, true); }
   });

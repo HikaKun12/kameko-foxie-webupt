@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foto cosplay Kameko Foxie</title>
-<meta name="description" content="Jasa foto cosplay Kameko Foxie. Lihat portofolio, baca aturan sesi, lalu booking lewat DM Instagram.">
+<meta name="description" content="Jasa foto cosplay Kameko Foxie. Lihat portofolio, baca aturan sesi, lalu booking slot foto cosplay secara online.">
 <meta property="og:title" content="Foto cosplay Kameko Foxie">
-<meta property="og:description" content="Lihat portofolio, baca aturan sesi, lalu booking lewat DM Instagram.">
+<meta property="og:description" content="Lihat portofolio, baca aturan sesi, lalu booking slot foto cosplay secara online.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#FF6A2B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,6 +77,21 @@ img.fox{object-fit:contain}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{border:2.5px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:800;font-size:13px;background:var(--bg)}
 .pill.blk{background:var(--sun);color:var(--on-fox)}
+.kf-coupon{position:relative;overflow:hidden;display:grid;gap:12px;padding:14px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);color:#1B1534;text-align:center;animation:couponIn .5s ease both}
+.coupon-paper{position:relative;display:grid;gap:5px;padding:20px 12px;background:#fff;border:3px dashed #1B1534;border-radius:12px;box-shadow:4px 4px 0 #1B1534;transform-origin:center;animation:couponStamp .75s .25s cubic-bezier(.2,.9,.3,1.3) both}
+.coupon-paper strong{font:400 clamp(25px,7vw,34px)/1.2 'Dela Gothic One',sans-serif;letter-spacing:2px}
+.coupon-paper small,.coupon-paper span{font-weight:800;font-size:11px;letter-spacing:1px}
+.stamp-mark{position:absolute;right:10px;bottom:10px;border:3px solid #D12B28;color:#D12B28;padding:4px 8px;transform:rotate(-14deg);font:400 16px 'Dela Gothic One',sans-serif;animation:stampPop .35s .8s both}
+.anime-burst{font:400 32px 'Dela Gothic One',sans-serif;letter-spacing:8px;animation:burst .8s ease infinite alternate}.fox-run{display:inline-block;animation:foxRun .32s ease-in-out infinite alternate}@keyframes foxRun{from{transform:translateX(-8px) translateY(2px) rotate(-5deg)}to{transform:translateX(8px) translateY(-3px) rotate(5deg)}}
+.kf-coupon.done .coupon-paper{animation:couponOut .8s forwards}.kf-coupon.done .anime-burst{opacity:0;transition:opacity .3s}
+@keyframes couponIn{from{opacity:0;transform:translateY(25px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes couponStamp{0%{transform:rotate(-8deg) scale(1.2)}65%{transform:rotate(3deg) scale(.96)}100%{transform:none}}
+@keyframes stampPop{from{opacity:0;transform:scale(2) rotate(-30deg)}to{opacity:1;transform:rotate(-14deg)}}
+@keyframes burst{from{transform:translateX(-8px) scale(.9)}to{transform:translateX(8px) scale(1.1)}}
+@keyframes couponOut{to{opacity:0;transform:translateY(80px) scale(.8);visibility:hidden}}
+.guide-card{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:3px 3px 0 var(--shadow)}
+.guide-card h3{font-size:17px;margin-bottom:8px}.guide-art{font-size:36px;margin-bottom:8px}.tour-target{outline:4px solid var(--fox)!important;outline-offset:5px;filter:drop-shadow(0 0 8px var(--fox))}
+
 </style>
 <style>
 .car{position:relative;height:clamp(390px,115vw,540px);margin-top:6px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1100px;outline-offset:-3px}
@@ -144,7 +159,7 @@ body:not(.ready) .hero-copy{visibility:hidden}
 </svg>
 </div>
 </header>
-<nav class="snav" aria-label="Menu halaman"><a href="#portofolio">Portofolio</a><a href="#paket">Paket</a><a href="#jadwal">Jadwal</a><a href="#aturan">Aturan</a><a href="#form">Booking</a></nav>
+<nav class="snav" aria-label="Menu halaman"><a href="#portofolio">Portofolio</a><a href="#paket">Paket</a><a href="#jadwal">Jadwal</a><a href="#aturan">Aturan</a><a href="#form">Booking</a><a href="#panduan">Panduan</a></nav>
 
 <main>
 
@@ -265,10 +280,10 @@ body:not(.ready) .hero-copy{visibility:hidden}
 <section class="kartu" id="kartu">
 <div class="wrap" style="padding:30px 0 6px">
 <h2>Kartu stamp</h2>
-<p class="sub">Tiap booking yang selesai dapat 1 stamp. Stamp ke-5 gratis 1 paket, stamp ke-10 bisa ditukar ke paket tertinggi.</p>
+<p class="sub">Setiap booking yang berhasil langsung mendapat 1 stamp. Jika booking dibatalkan admin, stamp dari booking itu ditarik kembali. Stamp ke-5 gratis 1 paket, stamp ke-10 bisa ditukar ke paket tertinggi.</p>
 <div class="kc-in"><input type="text" id="kc-code" placeholder="Kode kartu atau no. tiket (KF-XXXXXX)" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" id="kc-go">Cek kartu</button><button type="button" class="btn alt" id="kc-pick">Unggah gambar kartu</button><input type="file" id="kc-file" accept="image/*" hidden></div>
 <p class="hint" id="kc-msg" role="status" aria-live="polite"></p>
-<p class="hint" id="kc-empty">Belum punya kartu? Tenang, kartu dibuat otomatis setelah sesi pertamamu selesai. Setelah itu masukkan no. tiketmu di sini untuk mengambilnya, dan unduh jadi gambar .jpeg.</p>
+<p class="hint" id="kc-empty">Belum punya kartu? Tenang, kartu dibuat otomatis saat booking pertamamu berhasil. Stamp langsung masuk dan bisa kamu simpan sebagai gambar .jpeg.</p>
 <div id="kc-box" hidden><div id="kc-paper"></div><div class="kc-acts"><a class="btn alt" id="kc-dl" download="kartu-stamp.jpeg" href="#">Unduh kartu (.jpeg)</a><button type="button" class="btn alt" id="kc-forget">Lepas kartu</button></div><p class="hint" id="kc-info"></p></div>
 </div>
 </section>
@@ -343,11 +358,23 @@ body:not(.ready) .hero-copy{visibility:hidden}
 <ol class="tk-steps"><li id="tk-s1">Mengirim tiket ke admin...</li><li><b>Tunggu info rekening</b> lewat DM Instagram.</li><li>Setelah DP dikonfirmasi, jadwal kakak resmi terkunci.</li></ol>
 <a class="btn" id="tk-mail" href="#">Kirim tiket ke email</a>
 <a class="btn alt" id="tk-dl" href="#" download="tiket.png">Unduh gambar tiket</a>
-<button type="button" class="btn alt" id="tk-copy">Salin kode tiket</button>
+<button type="button" class="btn alt" id="tk-copy">Salin kode tiket</button><div class="kf-coupon" id="kf-coupon" hidden><div class="anime-burst" aria-hidden="true"><span class="fox-run">🦊💨</span> ✦ ✧ ★ ✦ ✧</div><div class="coupon-paper"><small>KAMEKO FOXIE · PERSONAL COUPON</small><strong id="booking-coupon">KF-XXXXXXXX</strong><span>Kupon reward pribadi</span><b class="stamp-mark">STAMP!</b></div><p>Simpan kode kuponmu supaya bisa digunakan di lain hari! Kamu juga bisa mengunduh kupon untuk berjaga-jaga.</p><button type="button" class="btn alt" id="coupon-download">Unduh kupon</button><button type="button" class="btn alt" id="booking-stamp-view" hidden>Lihat &amp; unduh bukti stamp</button></div>
 <a class="btn alt" id="dm" href="https://ig.me/m/kameko_foxie" target="_blank" rel="noopener noreferrer">Buka DM Instagram</a>
 <p class="hint" id="tk-hint" hidden>Email tujuan: <b id="tk-to"></b>. Kalau email tidak terbuka, salin kode tiket lalu kirim manual.</p>
 </div>
 </form>
+</div>
+</section>
+
+<section class="book" id="panduan">
+<div class="wrap">
+<h2>Panduan Kameko Foxie</h2>
+<p class="sub">Panduan booking, sesi, kupon, dan stamp. Kamu bisa membukanya kapan saja.</p>
+<button type="button" class="btn" id="guide-replay" style="margin-bottom:14px">Mulai tutorial interaktif</button><div id="guide-list" class="grp"><p class="hint">Memuat panduan...</p></div>
+<div class="card" id="customer-reward" style="margin-top:18px;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:16px;box-shadow:4px 4px 0 var(--shadow)">
+<h3>Reward milikmu</h3><p class="hint">Kupon dan kartu stamp terhubung ke identitas pelanggan pribadi, bukan nama cosplay.</p>
+<p><b>Customer ID:</b> <span id="customer-id">Memuat...</span></p><p><b>Stamp:</b> <span id="customer-stamps">0 / 10</span></p><p><b>Kode kupon:</b> <span id="customer-coupon">-</span></p><button type="button" class="btn alt" id="coupon-copy">Salin kode kupon</button><button type="button" class="btn alt" id="customer-coupon-download">Unduh kupon</button><div style="display:grid;gap:8px;margin-top:10px"><label for="old-card-code"><b>Punya kartu stamp lama?</b></label><input id="old-card-code" type="text" placeholder="Masukkan kode kartu lama" autocomplete="off"><button type="button" class="btn alt" id="old-card-link">Hubungkan kartu lama</button><p class="hint" id="old-card-msg"></p></div>
+</div>
 </div>
 </section>
 
@@ -413,6 +440,44 @@ footer a{color:var(--fox-ink);font-weight:800}
 
   /* ---------- Isi halaman dari API ---------- */
   var rp = KF.rp, PK = [], LOY = {}, CUR = null, initDone = false;
+  var CUSTOMER = null, GUIDE = [];
+  function customerRequest(data) { return fetch('/api/customer', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Sesi pelanggan gagal.'); return j; }); }); }
+  function initCustomer() {
+    return customerRequest({ action: 'init' }).then(function (j) {
+      CUSTOMER = j.customer; renderCustomer(); return loadGuide().then(function () { if (!CUSTOMER.tutorialDone) startTutorial(); });
+    }).catch(function (e) { var el = g('customer-id'); if (el) el.textContent = 'Belum tersedia'; });
+  }
+  function renderCustomer() {
+    if (!CUSTOMER) return;
+    g('customer-id').textContent = CUSTOMER.customer_id;
+    g('customer-stamps').textContent = (CUSTOMER.stamps || 0) + ' / 10';
+    g('customer-coupon').textContent = CUSTOMER.coupon && CUSTOMER.coupon.code ? CUSTOMER.coupon.code + (CUSTOMER.coupon.revoked ? ' · HANGUS' : '') : '-';
+    g('coupon-copy').disabled = !CUSTOMER.coupon || !!CUSTOMER.coupon.revoked;
+    g('customer-coupon-download').disabled = !CUSTOMER.coupon || !!CUSTOMER.coupon.revoked;
+  }
+  function loadGuide() {
+    return fetch('/api/guide').then(function (r) { return r.json(); }).then(function (j) { GUIDE = j.guide || []; renderGuide(); return GUIDE; }).catch(function () { return []; });
+  }
+  function renderGuide() {
+    g('guide-list').innerHTML = GUIDE.map(function (x, i) { return '<article class="guide-card"><div class="guide-art">' + ['🦊','📸','🗓️','🎟️','⭐','🎁','💾','💡'][i % 8] + '</div><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p>' + (x.image ? '<img loading="lazy" src="' + esc(x.image) + '" alt="' + esc(x.title) + '" style="width:100%;border-radius:10px;margin-top:10px">' : '') + '</article>'; }).join('');
+  }
+  var tutorialIndex = 0;
+  function startTutorial() {
+    if (!GUIDE.length || document.getElementById('kf-tutorial')) return;
+    tutorialIndex = 0;
+    var d = document.createElement('dialog'); d.id = 'kf-tutorial'; d.style.cssText = 'width:min(92vw,480px);border:3px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:20px;box-shadow:7px 7px 0 var(--shadow)';
+    d.innerHTML = '<div style="font-size:42px" id="tour-art">🦊</div><p class="hint" id="tour-count"></p><h2 id="tour-title" style="font-size:22px;margin:8px 0"></h2><p id="tour-body"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn alt" type="button" id="tour-prev">Previous</button><button class="btn" type="button" id="tour-next">Next</button><button class="btn alt" type="button" id="tour-skip">Skip</button><button class="btn" type="button" id="tour-finish" hidden>Selesai</button></div>';
+    document.body.appendChild(d);
+    function draw() { var x = GUIDE[tutorialIndex] || GUIDE[0]; if (!x) return; document.querySelectorAll('.tour-target').forEach(function (el) { el.classList.remove('tour-target'); }); var targets = { about: 'h-title', booking: 'form', session: 'form', coupon: 'customer-reward', stamp: 'kartu', redeem: 'customer-reward', proof: 'customer-reward', important: 'aturan' }; var target = g(targets[x.id] || 'panduan'); if (target) { target.classList.add('tour-target'); target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); } g('tour-count').textContent = 'PANDUAN ' + (tutorialIndex + 1) + ' / ' + GUIDE.length; g('tour-title').textContent = x.title; g('tour-body').textContent = x.body; g('tour-art').innerHTML = x.image ? '<img src=\"' + esc(x.image) + '\" alt=\"Ilustrasi panduan\" style=\"width:100%;max-height:150px;object-fit:contain\">' : ['🦊','📸','🗓️','🎟️','⭐','🎁','💾','💡'][tutorialIndex % 8]; g('tour-prev').disabled = tutorialIndex === 0; g('tour-next').hidden = tutorialIndex === GUIDE.length - 1; g('tour-finish').hidden = tutorialIndex !== GUIDE.length - 1; }
+    function finish(completed) { document.querySelectorAll('.tour-target').forEach(function (el) { el.classList.remove('tour-target'); }); d.close(); d.remove(); if (completed) customerRequest({ action: 'activity', event: 'tutorial_done' }).then(function () { if (CUSTOMER) CUSTOMER.tutorialDone = true; }).catch(function () {}); }
+    g('tour-next').addEventListener('click', function () { if (tutorialIndex < GUIDE.length - 1) { tutorialIndex++; draw(); } else finish(); });
+    g('tour-prev').addEventListener('click', function () { tutorialIndex = Math.max(0, tutorialIndex - 1); draw(); });
+    g('tour-skip').addEventListener('click', function () { finish(false); });
+    g('tour-finish').addEventListener('click', function () { finish(true); });
+    draw(); if (d.showModal) d.showModal();
+  }
+  g('guide-replay').addEventListener('click', startTutorial);
+
   function isOn(p) { return p.disc > 0 && p.disc < p.base; }
   function eff(p) { return isOn(p) ? p.disc : p.base; }
   function pkHtml(p) {
@@ -674,12 +739,31 @@ footer a{color:var(--fox-ink);font-weight:800}
       catch (e) { res(false); }
     });
   }
+  function showBookingCoupon(code) {
+    var box = g('kf-coupon'); box.hidden = false; box.classList.remove('done'); g('booking-coupon').textContent = code;
+    var canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 420;
+    var c = canvas.getContext('2d'); c.fillStyle = '#FFD23F'; c.fillRect(0, 0, 900, 420); c.fillStyle = '#1B1534'; c.lineWidth = 12; c.setLineDash([18, 12]); c.strokeRect(24, 24, 852, 372); c.setLineDash([]); c.textAlign = 'center'; c.font = 'bold 34px sans-serif'; c.fillText('KAMEKO FOXIE · PERSONAL COUPON', 450, 125); c.font = 'bold 78px sans-serif'; c.fillText(code, 450, 245); c.font = 'bold 30px sans-serif'; c.fillText('Simpan kode ini untuk digunakan nanti', 450, 320);
+    g('coupon-download').onclick = function () { var a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'kupon-' + code + '.png'; a.click(); };
+    setTimeout(function () { box.classList.add('done'); }, 2200);
+  }
+  g('coupon-copy').addEventListener('click', function () { if (CUSTOMER && CUSTOMER.coupon) copyText(CUSTOMER.coupon.code).then(function (ok) { alert(ok ? 'Kode kupon disalin.' : 'Belum bisa menyalin kode.'); }); });
+  g('customer-coupon-download').addEventListener('click', function () {
+    if (!CUSTOMER || !CUSTOMER.coupon) return;
+    var code = CUSTOMER.coupon.code, cv = document.createElement('canvas'); cv.width = 900; cv.height = 420;
+    var x = cv.getContext('2d'); x.fillStyle = '#FFD23F'; x.fillRect(0, 0, 900, 420); x.strokeStyle = '#1B1534'; x.lineWidth = 12; x.setLineDash([18, 12]); x.strokeRect(24, 24, 852, 372); x.setLineDash([]); x.textAlign = 'center'; x.fillStyle = '#1B1534'; x.font = 'bold 34px sans-serif'; x.fillText('KAMEKO FOXIE · PERSONAL COUPON', 450, 125); x.font = 'bold 78px sans-serif'; x.fillText(code, 450, 245); x.font = 'bold 30px sans-serif'; x.fillText('Simpan kode ini untuk digunakan nanti', 450, 320);
+    var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'kupon-' + code + '.png'; a.click();
+  });
+  g('old-card-link').addEventListener('click', function () {
+    var code = g('old-card-code').value.trim(); if (!code) { g('old-card-msg').textContent = 'Masukkan kode kartu lama dulu.'; return; }
+    customerRequest({ action: 'link_card', card: code }).then(function (j) { CUSTOMER = j.customer; renderCustomer(); g('old-card-msg').textContent = 'Kartu lama berhasil dihubungkan. Stamp sebelumnya tetap tersimpan.'; }).catch(function (e) { g('old-card-msg').textContent = e.message; });
+  });
   var lastCode = '';
   g('mk').addEventListener('click', function () {
     var c = collect(), b = c.b;
     if (c.miss.length) { say('Lengkapi dulu: ' + c.miss.join(', ') + '.', true); return; }
     if (!agree.checked) { say('Centang persetujuan T&C dulu ya kak.', true); agree.focus(); return; }
     if (isTaken(b.date, b.start, b.dur)) { say('Yah, jam itu baru saja terisi. Pilih jam lain ya kak.', true); sel.start = ''; renderSlots(); renderEvents(); refresh(); return; }
+    if (!CUSTOMER) { say('Menyiapkan identitas pelanggan. Tunggu sebentar lalu tekan tombol booking lagi ya.', true); initCustomer(); return; }
     b.id = KF.newId();
     lastCode = KF.code({ i: b.id, t: b.type, d: b.date, s: b.start, u: b.dur, n: b.name, c: b.cosplay, p: b.people, v: b.venue, e: b.eventId, ev: b.event, x: b.note, k: b.pk, cd: b.card, rw: b.reward });
     try { localStorage.setItem('kf-me', JSON.stringify({ n: b.name, c: b.cosplay, p: b.people })); } catch (e) {}
@@ -691,27 +775,29 @@ footer a{color:var(--fox-ink);font-weight:800}
     var mail = g('tk-mail'), em = S.settings.email;
     mail.hidden = true; g('tk-to').textContent = em || '(belum diatur, salin kode lalu kirim lewat DM)';
     if (em) mail.href = 'mailto:' + em + '?subject=' + encodeURIComponent('Tiket Booking ' + b.id) + '&body=' + encodeURIComponent(L.join('\n'));
-    say('Membuat tiket...', false);
-    KF.draw(b, { confirmed: false, ig: ig, logo: S.settings.logo }).then(function (cv) {
-      var u = cv.toDataURL('image/png');
-      g('tk-img').src = u; g('tk-dl').href = u; g('tk-dl').setAttribute('download', 'tiket-' + b.id + '.png');
-      var tk = g('ticket'); tk.hidden = false; say('', false);
-      goTo(tk); try { tk.focus({ preventScroll: true }); } catch (e) {}
-      (g('tk-img').decode ? g('tk-img').decode() : Promise.resolve()).catch(function () {}).then(function () { KF.printAnim(g('tk-paper')); });
-      var s1 = g('tk-s1'); s1.textContent = 'Mengirim tiket ke admin...';
-      function fallback() {
-        s1.innerHTML = '<b>Kirim tiket ke email</b> lewat tombol di bawah (kode tiket sudah terisi otomatis).';
-        mail.hidden = !em; g('tk-hint').hidden = false;
-      }
-      fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: lastCode }) })
-        .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
-        .then(function (x) {
-          if (x.r.ok && x.j.ok) { s1.innerHTML = '<b>Tiket sudah otomatis terkirim ke admin</b> \u2713'; }
-          else if (x.j && x.j.code === 'taken') { s1.textContent = 'Yah, jam itu baru saja terisi. Buat tiket lagi dengan jam lain ya kak.'; }
-          else fallback();
-        }).catch(fallback);
-    });
+    say('Menyimpan booking ke sistem...', false);
+    fetch('/api/booking', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: lastCode }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Booking belum berhasil disimpan.'); return j; }); })
+      .then(function (result) {
+        return KF.draw(b, { confirmed: true, ig: ig, logo: S.settings.logo }).then(function (cv) {
+          var u = cv.toDataURL('image/png');
+          g('tk-img').src = u; g('tk-dl').href = u; g('tk-dl').setAttribute('download', 'tiket-' + b.id + '.png');
+          var tk = g('ticket'); tk.hidden = false; say('', false);
+          goTo(tk); try { tk.focus({ preventScroll: true }); } catch (e) {}
+          (g('tk-img').decode ? g('tk-img').decode() : Promise.resolve()).catch(function () {}).then(function () { KF.printAnim(g('tk-paper')); });
+          g('tk-s1').innerHTML = '<b>Booking berhasil disimpan dan muncul di dashboard admin</b> ✓';
+          g('tk-mail').hidden = true; g('tk-hint').hidden = true;
+          if (result.customer && result.customer.coupon) {
+            CUSTOMER.coupon = result.customer.coupon; CUSTOMER.card = result.customer.card || CUSTOMER.card; CUSTOMER.stamps = result.customer.stamps || 0;
+            renderCustomer(); showBookingCoupon(result.customer.coupon.code);
+            if (CUSTOMER.card) { try { localStorage.setItem('kf-card', CUSTOMER.card); } catch (e) {} lookup(CUSTOMER.card).then(function () { g('booking-stamp-view').hidden = false; }).catch(function () {}); }
+          }
+          loadSched();
+        });
+      }).catch(function (e) { say(e.message || 'Booking belum berhasil. Silakan coba lagi.', true); loadSched(); });
+
   });
+  g('booking-stamp-view').addEventListener('click', function () { goTo(g('kc-box')); });
   g('tk-copy').addEventListener('click', function () {
     copyText(lastCode).then(function (ok) { say(ok ? 'Kode tiket sudah disalin.' : 'Kode belum bisa disalin otomatis. Pakai tombol email saja ya.', !ok); });
   });
@@ -905,7 +991,7 @@ footer a{color:var(--fox-ink);font-weight:800}
     }, { threshold: 0.15 }).observe(g('form'));
   }
 
-  load(); loadSched(); watch();
+  load(); loadSched(); watch(); initCustomer();
 })();
 </script>
 
