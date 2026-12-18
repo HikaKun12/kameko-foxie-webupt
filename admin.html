@@ -40,6 +40,7 @@ p{margin:0}
 <div class="wrap">
 <h1>Admin Kameko Foxie</h1>
 <nav id="topnav" hidden>
+<a class="btn alt sm" href="/admin/jadwal">Jadwal &amp; logo</a>
 <a class="btn alt sm" href="/" target="_blank" rel="noopener">Lihat web</a>
 <button type="button" class="btn alt sm" id="logout">Keluar</button>
 </nav>
@@ -109,22 +110,6 @@ p{margin:0}
 <p class="err warn" id="warn" hidden></p>
 
 <details class="sec" open>
-<summary>Booking &amp; Jadwal</summary>
-<div class="body">
-<p class="hint">Kelola pengajuan Event dan Private Session. Event otomatis dibuat menjadi slot 30 menit. Booking yang baru masuk berstatus Pending Review.</p>
-<div class="row">
-<strong>Buat event baru</strong>
-<label class="f">Nama event<input type="text" id="ev-name" maxlength="100" placeholder="Contoh: Cosplay Gathering"></label>
-<div class="two"><label class="f">Tanggal<input type="date" id="ev-date"></label><label class="f">Venue<input type="text" id="ev-venue" maxlength="180" placeholder="Nama venue"></label></div>
-<div class="two"><label class="f">Jam mulai<input type="time" id="ev-start" value="09:00"></label><label class="f">Jam selesai<input type="time" id="ev-end" value="15:00"></label></div>
-<button type="button" class="btn" id="create-event">Buat event (slot 30 menit)</button>
-</div>
-<div class="row"><div class="row-h"><strong>Event terdaftar</strong><button type="button" class="btn alt sm" id="refresh-bookings">Refresh</button></div><div id="admin-events" class="empty">Memuat event...</div></div>
-<div class="row"><strong>Daftar booking</strong><div id="admin-bookings" class="empty">Memuat booking...</div></div>
-</div>
-</details>
-
-<details class="sec" open>
 <summary>Foto portofolio</summary>
 <div class="body">
 <p class="hint">Pilih foto dari galeri. Foto otomatis dikecilkan dan langsung tampil di web. Isi keterangan seperti nama karakter dan series, lalu tekan Simpan.</p>
@@ -145,6 +130,7 @@ p{margin:0}
 <details class="sec">
 <summary>Paket &amp; harga</summary>
 <div class="body" id="sec-packages"></div>
+<input type="file" id="pk-file" accept="image/*" hidden>
 </details>
 
 <details class="sec">
@@ -323,14 +309,21 @@ p{margin:0}
       area('banner.text', 'Teks banner', C.banner.text, 'mis. Slot Comifuro dibuka, tersisa 6 slot!', 3, false, 300);
   }
   function renderPackages() {
-    var h = '<p class="hint">Daftar paket yang tampil di web. Kosongkan semua kalau belum mau menampilkan harga.</p>';
+    var h = '';
     C.packages.forEach(function (p, i) {
       h += '<div class="row"><div class="row-h"><span>Paket ' + (i + 1) + '</span>' + ctl('packages', i, C.packages.length) + '</div>' +
         '<div class="two">' + input('packages.' + i + '.name', 'Nama paket', p.name, 'mis. Paket Reguler', 60) +
-        input('packages.' + i + '.price', 'Harga', p.price, 'mis. Rp 150.000', 40) + '</div>' +
+        input('packages.' + i + '.base', 'Harga normal (angka saja)', p.base || '', 'mis. 150000', 9) + '</div>' +
+        '<div class="two">' + input('packages.' + i + '.disc', 'Harga diskon (kosongkan jika tidak diskon)', p.disc || '', 'mis. 120000', 9) +
+        '<div class="f">Contoh hasil foto paket' + (p.img ? '<img src="' + esc(p.img) + '" alt="" style="max-width:160px;border-radius:8px;display:block;margin:6px 0">' : '') +
+        '<div><button type="button" class="btn alt sm" data-act="pkimg" data-i="' + i + '">' + (p.img ? 'Ganti' : 'Unggah') + ' gambar</button>' +
+        (p.img ? ' <button type="button" class="btn danger sm" data-act="pkimgdel" data-i="' + i + '">Hapus gambar</button>' : '') + '</div></div></div>' +
         area('packages.' + i + '.desc', 'Keterangan', p.desc, 'mis. 30 menit, 1 orang, 15 foto edit', 3, false, 500) + '</div>';
     });
     h += '<div><button type="button" class="btn alt" data-act="add" data-list="packages">+ Tambah paket</button></div>';
+    h += '<div class="row"><div class="row-h"><span>Kartu stamp</span></div><label class="f">Paket gratis di stamp ke-5<select data-k="loyalty.freeId"><option value="">- belum dipilih -</option>' +
+      C.packages.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === C.loyalty.freeId ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '</select></label><p class="hint">Di stamp ke-10, client otomatis bisa menukar ke paket dengan harga normal tertinggi. Paket baru muncul di pilihan ini setelah disimpan.</p></div>';
     g('sec-packages').innerHTML = h;
   }
   function renderHero() {
@@ -378,31 +371,10 @@ p{margin:0}
         '<button type="button" class="btn danger sm" data-act="delphoto" data-i="' + i + '">Hapus</button></div></div></div>';
     }).join('') + '</div>';
   }
-  function renderAll() { renderPhotos(); renderBanner(); renderPackages(); renderHero(); renderFacts(); renderRules(); renderSite(); loadBookingData(); }
-
-  async function loadBookingData() {
-    try {
-      var data = await api('listBookings');
-      var evs = data.events || [], bookings = data.bookings || [];
-      g('admin-events').innerHTML = evs.length ? evs.map(function(ev) { return '<div class="row-h"><span><b>'+esc(ev.name)+'</b><br><small>'+esc(ev.date)+' · '+esc(ev.startTime)+'–'+esc(ev.endTime)+' · '+esc(ev.venue)+'</small></span><button class="btn alt sm" data-bookact="event" data-id="'+esc(ev.id)+'" data-active="'+(!ev.active)+'">'+(ev.active?'Tutup':'Buka')+'</button></div>'; }).join('') : '<p class="empty">Belum ada event.</p>';
-      g('admin-bookings').innerHTML = bookings.length ? bookings.map(function(b) { var opts=['pending_review','awaiting_dp','confirmed','completed','cancelled','rejected']; return '<div class="row"><div><b>'+esc(b.id)+'</b> · '+esc(b.type.toUpperCase())+'<br>'+esc(b.clientName)+' (@'+esc(b.instagram)+')<br>'+esc(b.cosplay)+' · '+esc(b.participants)+'<br>'+esc(b.date||'')+' · '+esc(b.startTime||'')+'–'+esc(b.endTime||'')+'<br><small>'+esc(b.venue||'')+' · DP: '+esc(b.paymentStatus||'unpaid')+'</small></div><div class="two"><label class="f">Status<select data-bookstatus="'+esc(b.id)+'">'+opts.map(function(x){return '<option value="'+x+'"'+(b.status===x?' selected':'')+'>'+x.replace('_',' ')+'</option>';}).join('')+'</select></label><label class="f">Pembayaran<select data-payment="'+esc(b.id)+'"><option value="unpaid"'+(b.paymentStatus==='unpaid'?' selected':'')+'>Belum DP</option><option value="dp_received"'+(b.paymentStatus==='dp_received'?' selected':'')+'>DP diterima</option><option value="paid"'+(b.paymentStatus==='paid'?' selected':'')+'>Lunas</option></select></label></div></div>'; }).join('') : '<p class="empty">Belum ada pengajuan booking.</p>';
-    } catch (e) { if (e.code === 'auth') { forgetPw(); showLogin(e.message); } else { g('admin-bookings').textContent = e.message; } }
-  }
-  g('create-event').addEventListener('click', async function() {
-    var b=this; b.disabled=true;
-    try { await api('createEvent',{name:g('ev-name').value,date:g('ev-date').value,startTime:g('ev-start').value,endTime:g('ev-end').value,venue:g('ev-venue').value}); g('ev-name').value=''; toast('Event berhasil dibuat.'); await loadBookingData(); }
-    catch(e){toast(e.message,true);} finally {b.disabled=false;}
-  });
-  g('refresh-bookings').addEventListener('click', loadBookingData);
-  document.addEventListener('change', async function(e) {
-    var st=e.target.getAttribute('data-bookstatus'), pay=e.target.getAttribute('data-payment');
-    if(st || pay) { var id=st||pay, statusEl=document.querySelector('[data-bookstatus="'+id+'"]'), payEl=document.querySelector('[data-payment="'+id+'"]'); try { await api('setBookingStatus',{id:id,status:statusEl?statusEl.value:undefined,paymentStatus:payEl?payEl.value:undefined}); toast('Data booking diperbarui.'); await loadBookingData(); } catch(er){toast(er.message,true);} }
-  });
-  document.addEventListener('click', async function(e) { var b=e.target.closest('[data-bookact="event"]'); if(!b)return; try { await api('setEventActive',{id:b.getAttribute('data-id'),active:b.getAttribute('data-active')==='true'}); await loadBookingData(); toast('Status event diperbarui.'); } catch(er){toast(er.message,true);} });
-
+  function renderAll() { renderPhotos(); renderBanner(); renderPackages(); renderHero(); renderFacts(); renderRules(); renderSite(); }
 
   var BLANK = {
-    packages: function () { return { name: '', price: '', desc: '' }; },
+    packages: function () { return { id: Math.random().toString(36).slice(2, 10), name: '', price: '', desc: '', img: '', base: '', disc: '' }; },
     facts: function () { return { value: '', label: '' }; },
     rules: function () { return { title: '', items: [''] }; }
   };
@@ -422,6 +394,14 @@ p{margin:0}
       C[list].splice(i, 1); RENDER[list](); markDirty();
     } else if (act === 'add') {
       C[list].push(BLANK[list]()); RENDER[list](); markDirty();
+    } else if (act === 'pkimg') {
+      pkIdx = i; g('pk-file').click();
+    } else if (act === 'pkimgdel') {
+      var pp = C.packages[i];
+      if (!pp || !pp.img || !confirm('Hapus gambar paket ini?')) return;
+      try { await api('delete', { url: pp.img }); }
+      catch (er) { if (er.code === 'auth') { forgetPw(); showLogin(er.message); } else toast(er.message, true); return; }
+      pp.img = ''; renderPackages(); markDirty();
     } else if (act === 'delphoto') {
       var p = C.portfolio[i];
       if (!p || !confirm('Hapus foto ini dari portofolio?')) return;
@@ -490,6 +470,17 @@ p{margin:0}
       var ok = await save();
       if (ok) toast(fresh.length + ' foto tersimpan' + (failed ? ', ' + failed + ' gagal.' : '. Isi keterangannya lalu simpan lagi.'));
     }
+  });
+
+  var pkIdx = -1;
+  g('pk-file').addEventListener('change', async function (e) {
+    var f = e.target.files[0]; e.target.value = '';
+    if (!f || !C || pkIdx < 0 || !C.packages[pkIdx]) return;
+    try {
+      toast('Mengunggah gambar...');
+      var r = await toJpeg(f), data = await toDataUrl(r.blob), j = await api('upload', { data: data });
+      C.packages[pkIdx].img = j.url; renderPackages(); markDirty(); toast('Gambar terpasang. Jangan lupa simpan.');
+    } catch (er) { if (er.code === 'auth') { forgetPw(); showLogin(er.message); } else toast(er.message, true); }
   });
 
   /* ---------- Mulai ---------- */

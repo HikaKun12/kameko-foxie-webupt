@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Jadwal · Admin Kameko Foxie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1534;--muted:#5B5478;--fox:#FF6A2B;--fox-ink:#C2410C;--sun:#FFD23F;--line:#1B1534;--shadow:#1B1534;--on-fox:#1B1534;--bad:#B42318;--ok:#157F3D;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14102A;--card:#1F1940;--ink:#F3EFFF;--muted:#B5ADD6;--fox:#FF7A3D;--fox-ink:#FF9A66;--line:#E9E3FF;--shadow:#000;--bad:#FF8A80;--ok:#6EE7A0;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2{font-family:'Dela Gothic One','Plus Jakarta Sans',sans-serif;font-weight:400;line-height:1.2;margin:0}
+p{margin:0}.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:2.5px solid var(--line);border-radius:14px;background:var(--fox);color:var(--on-fox);font:800 15px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn:disabled{opacity:.55}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px;border-radius:10px;box-shadow:2px 2px 0 var(--shadow)}
+.btn.danger{background:var(--card);color:var(--bad);border-color:var(--bad);box-shadow:2px 2px 0 var(--bad)}
+.top{border-bottom:3px solid var(--line);background:var(--card);padding:12px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:40px;height:40px;object-fit:contain}.brand h1{font-size:19px}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+main{padding:16px 0 80px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:4px 4px 0 var(--shadow);margin-bottom:16px;display:grid;gap:12px}
+.card h2{font-size:18px}
+label.f{display:grid;gap:4px;font-weight:800;font-size:13px}
+input,select,textarea{width:100%;min-height:44px;border:2.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif}
+textarea{resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button,.chip{min-height:40px;padding:0 16px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.tabs button.on,.chip.on{background:var(--fox);color:var(--on-fox)}
+.tw{overflow-x:auto;border:2.5px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1.5px solid color-mix(in srgb,var(--line) 25%,transparent);vertical-align:top}
+th{background:var(--sun);color:var(--on-fox);font-weight:800;position:sticky;top:0;white-space:nowrap}
+tr.done td{opacity:.55}
+.bd{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;font-weight:800;background:var(--bg);white-space:nowrap}
+.bd.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;min-width:230px}
+.hint{font-size:13px;color:var(--muted);font-weight:600}
+.err{color:var(--bad);font-weight:800;font-size:14px}
+dialog{width:min(94vw,520px);max-height:92vh;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;box-shadow:6px 6px 0 var(--shadow)}
+dialog::backdrop{background:rgba(10,8,25,.7)}
+dialog form,.dbody{padding:16px;display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.evc{border:2.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:99;max-width:92vw}
+.toast.bad{background:var(--bad);color:#fff}
+.lg{width:96px;height:96px;object-fit:contain;border:2.5px dashed var(--line);border-radius:14px;background:var(--bg)}
+.pv{width:100%;height:auto;border:2.5px solid var(--line);border-radius:12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><img id="logo" alt="" hidden><h1>Jadwal &amp; Pengaturan</h1></div>
+<nav id="topnav" hidden>
+<a class="btn alt sm" href="/admin">Admin utama</a>
+<a class="btn alt sm" href="/" target="_blank" rel="noopener">Lihat web</a>
+<button type="button" class="btn alt sm" id="logout">Keluar</button>
+</nav>
+</div></header>
+<main class="wrap">
+
+<form class="card" id="login-form" hidden style="max-width:420px;margin:24px auto">
+<h2>Masuk</h2>
+<label class="f">Password admin<input type="password" id="pw" autocomplete="current-password"></label>
+<label style="display:flex;gap:10px;font-weight:600"><input type="checkbox" id="remember" style="width:24px;min-height:24px"> Ingat di perangkat ini</label>
+<p class="err" id="login-err" hidden></p>
+<button class="btn" type="submit">Masuk</button>
+</form>
+
+<div id="app" hidden>
+<div class="tabs" role="tablist">
+<button type="button" class="on" data-tab="jadwal">Jadwal</button>
+<button type="button" data-tab="event">Event</button>
+<button type="button" data-tab="set">Pengaturan</button>
+</div>
+
+<section id="tab-jadwal">
+<div class="card">
+<h2>Input dari tiket</h2>
+<p class="hint">Tempel isi email tiket (atau cukup kode yang diawali KF1.), lalu cek datanya sebelum disimpan.</p>
+<textarea id="paste" rows="3" placeholder="Tempel email tiket / kode KF1...."></textarea>
+<div class="row"><button type="button" class="btn" id="parse">Baca tiket</button><button type="button" class="btn alt" id="manual">Input manual / blokir jam</button></div>
+<p class="err" id="parse-err" hidden></p>
+</div>
+<div class="row" style="margin-bottom:12px">
+<button type="button" class="chip on" data-f="up">Mendatang</button>
+<button type="button" class="chip" data-f="done">Selesai</button>
+<button type="button" class="chip" data-f="all">Semua</button>
+</div>
+<div class="tw"><table>
+<thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Jenis</th><th>Cosplay</th><th>Orang</th><th>Venue</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<p class="hint" id="empty" hidden style="padding:16px 0">Belum ada jadwal di tampilan ini.</p>
+</section>
+
+<section id="tab-event" hidden>
+<p class="hint" style="margin-bottom:12px">Event session: isi jam mulai, jam selesai, dan durasi per sesi. Slot dibuat otomatis oleh sistem (contoh: 10:00 sampai 12:00 dengan 20 menit per sesi jadi 6 slot).</p>
+<div id="ev-box"></div>
+<input type="file" id="ev-file" accept="image/jpeg,image/png,image/webp" hidden>
+<div class="row"><button type="button" class="btn alt" id="ev-add">+ Tambah event</button><button type="button" class="btn" id="ev-save">Simpan event</button></div>
+</section>
+
+<section id="tab-set" hidden>
+<div class="card">
+<h2>Email penerima tiket</h2>
+<label class="f">Email<input type="email" id="s-email" placeholder="nama@gmail.com"></label>
+<div class="row"><button type="button" class="btn" id="s-save">Simpan email</button></div>
+</div>
+<div class="card">
+<h2>Logo</h2>
+<p class="hint">Menggantikan logo rubah di halaman utama dan di gambar tiket. Gunakan gambar persegi, latar transparan lebih bagus.</p>
+<img class="lg" id="lg-pv" alt="Logo saat ini" hidden>
+<input type="file" id="lg-file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="row"><button type="button" class="btn" id="lg-pick">Ganti logo</button><button type="button" class="btn danger" id="lg-del">Kembali ke logo rubah</button></div>
+</div>
+</section>
+</div>
+</main>
+
+<dialog id="dlg"><form id="d-form" novalidate>
+<h2 id="d-title" style="font-size:18px">Jadwal</h2>
+<div class="g2">
+<label class="f">Jenis<select id="d-type"><option value="private">Private session</option><option value="event">Event session</option><option value="block">Blokir jam</option></select></label>
+<label class="f">Status<select id="d-status"><option value="booked">Terbooking</option><option value="done">Selesai</option></select></label>
+<label class="f">Tanggal<input type="date" id="d-date"></label>
+<label class="f">Jam mulai<input type="time" id="d-start"></label>
+<label class="f">Durasi (menit)<input type="number" id="d-dur" min="15" max="720" step="15"></label>
+<label class="f">Jumlah orang<input type="text" id="d-ppl"></label>
+</div>
+<label class="f">Nama<input type="text" id="d-name"></label>
+<label class="f">Cosplay<input type="text" id="d-cos"></label>
+<label class="f">Venue<input type="text" id="d-venue"></label>
+<label class="f">Catatan<input type="text" id="d-note"></label>
+<label class="f">Event (jika event session)<select id="d-event"></select></label>
+<p class="hint" id="d-tk"></p>
+<p class="err" id="d-err" hidden></p>
+<div class="row"><button type="submit" class="btn" id="d-ok">Simpan ke jadwal</button><button type="button" class="btn alt" id="d-cancel">Batal</button></div>
+</form></dialog>
+
+<dialog id="img-dlg"><div class="dbody">
+<img class="pv" id="pv-img" alt="Gambar jadwal">
+<div class="row"><a class="btn" id="pv-dl" href="#" download="jadwal.png">Unduh gambar</a><button type="button" class="btn alt" id="pv-close">Tutup</button></div>
+</div></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/kf-ticket.js"></script>
+<script src="/kf-card.js"></script>
+<script>
+(function () {
+  var g = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  var pw = '', D = { bookings: [], events: [], settings: { email: '', logo: '' } }, filter = 'up', ig = 'kameko_foxie', tt;
+  function saved() { try { return localStorage.getItem('kf-pw') || sessionStorage.getItem('kf-pw') || ''; } catch (e) { return ''; } }
+  function toast(t, bad) { var el = g('toast'); el.textContent = t; el.className = 'toast' + (bad ? ' bad' : ''); el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, bad ? 6000 : 2800); }
+  async function api(action, extra) {
+    var r;
+    try { r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action, password: pw }, extra || {})) }); }
+    catch (e) { throw new Error('Tidak ada koneksi internet.'); }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { var er = new Error('Password salah.'); er.auth = true; throw er; }
+    if (!r.ok) throw new Error(j.error || ('Gagal (' + r.status + ')'));
+    return j;
+  }
+  function showLogin(m) { g('app').hidden = true; g('topnav').hidden = true; g('login-form').hidden = false; g('login-err').textContent = m || ''; g('login-err').hidden = !m; }
+  async function enter() {
+    try {
+      var j = await api('sched_load');
+      D = { bookings: j.bookings, events: j.events, settings: j.settings };
+      try { sessionStorage.setItem('kf-pw', pw); if (g('remember').checked) localStorage.setItem('kf-pw', pw); } catch (e) {}
+      g('login-form').hidden = true; g('app').hidden = false; g('topnav').hidden = false;
+      renderAll();
+      fetch('/api/content').then(function (r) { return r.json(); }).then(function (c) { if (c && c.site && c.site.ig) ig = c.site.ig; }).catch(function () {});
+    } catch (e) { showLogin(e.auth ? 'Password salah.' : e.message); }
+  }
+  g('login-form').addEventListener('submit', function (e) { e.preventDefault(); pw = g('pw').value; if (pw) enter(); });
+  g('logout').addEventListener('click', function () { try { sessionStorage.removeItem('kf-pw'); localStorage.removeItem('kf-pw'); } catch (e) {} pw = ''; showLogin(''); });
+
+  /* ---------- Tab ---------- */
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    [].forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
+    ['jadwal', 'event', 'set'].forEach(function (t) { g('tab-' + t).hidden = t !== b.getAttribute('data-tab'); });
+  });
+
+  /* ---------- Tabel jadwal ---------- */
+  function endOf(b) { return KF.end(b.start, b.dur); }
+  function toDraw(b) {
+    var ev = D.events.filter(function (e) { return e.id === b.eventId; })[0];
+    return { id: b.ticket || ('KF-' + b.id.slice(0, 6).toUpperCase()), type: b.type, date: b.date, start: b.start, dur: b.dur, name: b.name, cosplay: b.cosplay, people: b.people, venue: b.venue, event: ev ? ev.title : '', pkg: b.pkg, priceText: b.pkg ? (b.price ? KF.rp(b.price) : (b.reward ? 'GRATIS (hadiah kartu)' : '-')) : '', slots: ev && ev.dur ? Math.max(1, Math.round(b.dur / ev.dur)) : 1 };
+  }
+  function renderTable() {
+    var list = D.bookings.filter(function (b) { return filter === 'all' || (filter === 'up' ? b.status === 'booked' : b.status === 'done'); })
+      .sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; });
+    g('empty').hidden = !!list.length;
+    g('tb').innerHTML = list.map(function (b) {
+      var done = b.status === 'done';
+      return '<tr class="' + (done ? 'done' : '') + '"><td>' + esc(KF.fmtDate(b.date, true)) + '</td><td>' + b.start + ' - ' + endOf(b) + '</td><td><b>' + esc(b.name || '-') + '</b>' + (b.pkg ? '<br><small>' + esc(b.pkg) + ' · ' + (b.price ? KF.rp(b.price) : 'Gratis') + (b.reward ? ' · hadiah ' + b.reward : '') + '</small>' : '') + (b.card ? '<br><small>Kartu ' + esc(b.card) + '</small>' : '') + '</td><td><span class="bd">' + KF.TYPE[b.type] + '</span></td><td>' +
+        esc(b.cosplay) + '</td><td>' + esc(b.people) + '</td><td>' + esc(b.venue) + '</td><td><span class="bd' + (done ? ' ok' : '') + '">' + (done ? 'Selesai' : 'Terbooking') + '</span></td><td><div class="acts">' +
+        '<button class="btn sm" data-a="' + (done ? 'open' : 'done') + '" data-id="' + esc(b.id) + '">' + (done ? 'Buka lagi' : '\u2713 Selesai') + '</button>' +
+        (b.card && done ? '<button class="btn sm alt" data-a="card" data-id="' + esc(b.id) + '">Kartu</button>' : '') + (b.type === 'block' ? '' : '<button class="btn sm alt" data-a="img" data-id="' + esc(b.id) + '">Gambar</button>') +
+        '<button class="btn sm alt" data-a="edit" data-id="' + esc(b.id) + '">Edit</button>' +
+        '<button class="btn sm danger" data-a="del" data-id="' + esc(b.id) + '">Hapus</button></div></td></tr>';
+    }).join('');
+  }
+  document.querySelector('.row .chip').parentNode.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-f]'); if (!c) return; filter = c.getAttribute('data-f');
+    [].forEach.call(document.querySelectorAll('[data-f]'), function (x) { x.classList.toggle('on', x === c); }); renderTable();
+  });
+  g('tb').addEventListener('click', async function (e) {
+    var bt = e.target.closest('[data-a]'); if (!bt) return;
+    var id = bt.getAttribute('data-id'), a = bt.getAttribute('data-a'), b = D.bookings.filter(function (x) { return x.id === id; })[0];
+    if (!b) return;
+    try {
+      if (a === 'done' || a === 'open') { var j = await api('sched_status', { id: id, status: a === 'done' ? 'done' : 'booked' }); D.bookings = j.bookings; renderTable(); toast(a === 'done' ? 'Sesi ditandai selesai.' + (j.stamp ? ' Stamp masuk ke kartu ' + j.stamp.id + ' (' + j.stamp.stamps + '/10).' : '') : 'Sesi dibuka lagi.'); }
+      else if (a === 'del') { if (!confirm('Hapus jadwal ' + (b.name || '') + ' ini?')) return; var j2 = await api('sched_delete', { id: id }); D.bookings = j2.bookings; renderTable(); toast('Jadwal dihapus.'); }
+      else if (a === 'edit') openDlg(b);
+      else if (a === 'img') showImg(b);
+      else if (a === 'card') showCard(b);
+    } catch (er) { toast(er.message, true); }
+  });
+  function showImg(b) {
+    KF.draw(toDraw(b), { confirmed: true, ig: ig, logo: D.settings.logo }).then(function (c) {
+      var u = c.toDataURL('image/png'); g('pv-img').src = u; g('pv-dl').href = u; g('pv-dl').setAttribute('download', 'jadwal-' + (b.name || 'sesi').replace(/[^A-Za-z0-9._-]/g, '') + '.png'); g('img-dlg').showModal();
+    });
+  }
+  function showCard(b) {
+    KF.cardLookup(b.card).then(function (r) { return KF.cardJpeg(r.card, r.info, { logo: D.settings.logo }); }).then(function (r) {
+      g('pv-img').src = r.url; g('pv-dl').href = r.url; g('pv-dl').setAttribute('download', 'kartu-stamp-' + b.card + '.jpeg'); g('img-dlg').showModal();
+    }).catch(function (e) { toast(e.message, true); });
+  }
+  g('pv-close').addEventListener('click', function () { g('img-dlg').close(); });
+
+  /* ---------- Dialog tambah / edit ---------- */
+  function fillEvents(sel) {
+    g('d-event').innerHTML = '<option value="">- tidak ada -</option>' + D.events.map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === sel ? ' selected' : '') + '>' + esc(e.title + ' (' + e.date + ')') + '</option>'; }).join('');
+  }
+  var cur = null;
+  function openDlg(b) {
+    cur = b;
+    g('d-title').textContent = b.id && D.bookings.some(function (x) { return x.id === b.id; }) ? 'Edit jadwal' : 'Tambah jadwal';
+    g('d-type').value = b.type || 'private'; g('d-status').value = b.status || 'booked'; g('d-date').value = b.date || ''; g('d-start').value = b.start || '';
+    g('d-dur').value = b.dur || 60; g('d-ppl').value = b.people || ''; g('d-name').value = b.name || ''; g('d-cos').value = b.cosplay || '';
+    g('d-venue').value = b.venue || ''; g('d-note').value = b.note || ''; fillEvents(b.eventId || '');
+    g('d-tk').textContent = b.ticket ? 'No. tiket: ' + b.ticket : ''; g('d-err').hidden = true; g('dlg').showModal();
+  }
+  g('manual').addEventListener('click', function () { openDlg({ type: 'private', status: 'booked', dur: 60 }); });
+  g('d-cancel').addEventListener('click', function () { g('dlg').close(); });
+  g('parse').addEventListener('click', function () {
+    var o = KF.parse(g('paste').value), er = g('parse-err');
+    if (!o || !o.d || !o.s) { er.textContent = 'Kode tiket tidak ditemukan atau rusak. Pastikan baris KF1. ikut tersalin utuh.'; er.hidden = false; return; }
+    er.hidden = true;
+    openDlg({ pk: o.k || '', card: o.cd || '', reward: o.rw || 0, type: o.t === 'event' ? 'event' : 'private', date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, eventId: o.e || '', note: o.x, ticket: o.i, status: 'booked' });
+  });
+  g('d-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var b = { id: cur && cur.id, type: g('d-type').value, status: g('d-status').value, date: g('d-date').value, start: g('d-start').value, dur: +g('d-dur').value || 60,
+      people: g('d-ppl').value, name: g('d-name').value, cosplay: g('d-cos').value, venue: g('d-venue').value, note: g('d-note').value, eventId: g('d-event').value, ticket: (cur && cur.ticket) || '', pk: cur && cur.pk, pkg: cur && cur.pkg, price: cur && cur.price, card: cur && cur.card, reward: cur && cur.reward };
+    g('d-ok').disabled = true;
+    try {
+      var j = await api('sched_save', { booking: b });
+      D.bookings = j.bookings; g('dlg').close(); g('paste').value = ''; renderTable(); toast('Masuk ke jadwal.');
+    } catch (er) { g('d-err').textContent = er.message; g('d-err').hidden = false; }
+    g('d-ok').disabled = false;
+  });
+
+  /* ---------- Event ---------- */
+  function toM(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
+  function genSlots(from, to, dur) {
+    var o = []; if (!from || !to || toM(to) <= toM(from)) return o;
+    for (var t = 0; toM(from) + t + dur <= toM(to) && o.length < 60; t += dur) o.push(KF.end(from, t));
+    return o;
+  }
+  function slotPv(e) { var s = e.slots || []; return s.length ? 'Slot otomatis (' + s.length + '): ' + s.join(', ') : 'Isi jam mulai, jam selesai, dan durasi per sesi, slot dibuat otomatis.'; }
+  function renderEvents() {
+    g('ev-box').innerHTML = D.events.map(function (e, i) {
+      return '<div class="evc" data-i="' + i + '"><div>' + (e.poster ? '<img class="pv" style="max-width:220px;margin-bottom:8px" src="' + esc(e.poster) + '" alt="Poster">' : '') +
+        '<div class="row"><button type="button" class="btn sm alt" data-up="' + i + '">' + (e.poster ? 'Ganti poster' : 'Upload poster') + '</button>' + (e.poster ? '<button type="button" class="btn sm danger" data-rp="' + i + '">Hapus poster</button>' : '') + '</div></div>' +
+        '<div class="g2"><label class="f">Nama event<input data-k="title" value="' + esc(e.title) + '"></label><label class="f">Tanggal<input type="date" data-k="date" value="' + esc(e.date) + '"></label>' +
+        '<label class="f">Jam mulai<input type="time" data-k="from" value="' + esc(e.from) + '"></label><label class="f">Jam selesai<input type="time" data-k="to" value="' + esc(e.to) + '"></label>' +
+        '<label class="f">Durasi per sesi (menit)<input type="number" data-k="dur" min="15" step="5" value="' + (e.dur || 20) + '"></label><label class="f">Venue<input data-k="venue" value="' + esc(e.venue) + '"></label></div>' +
+        '<label class="f">Catatan<input data-k="note" value="' + esc(e.note) + '"></label><p class="hint pvs">' + esc(slotPv(e)) + '</p><div><button type="button" class="btn sm danger" data-del="' + i + '">Hapus event</button></div></div>';
+    }).join('') || '<p class="hint" style="margin-bottom:12px">Belum ada event.</p>';
+  }
+  g('ev-box').addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-k'), box = e.target.closest('[data-i]'); if (!k || !box) return;
+    var ev = D.events[+box.getAttribute('data-i')];
+    ev[k] = k === 'dur' ? (+e.target.value || 20) : e.target.value;
+    if (k === 'from' || k === 'to' || k === 'dur') { ev.slots = genSlots(ev.from, ev.to, ev.dur || 20); box.querySelector('.pvs').textContent = slotPv(ev); }
+  });
+  var upIdx = -1;
+  g('ev-box').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-del]'), u = e.target.closest('[data-up]'), r = e.target.closest('[data-rp]');
+    if (d) { D.events.splice(+d.getAttribute('data-del'), 1); renderEvents(); }
+    else if (u) { upIdx = +u.getAttribute('data-up'); g('ev-file').click(); }
+    else if (r) { D.events[+r.getAttribute('data-rp')].poster = ''; renderEvents(); }
+  });
+  g('ev-file').addEventListener('change', function (e) {
+    var f = e.target.files[0], i = upIdx; if (!f || !D.events[i]) return;
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = async function () {
+      var s = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      try { var j = await api('poster_upload', { data: c.toDataURL('image/jpeg', 0.85) }); D.events[i].poster = j.url; renderEvents(); toast('Poster terpasang. Tekan Simpan event ya.'); } catch (er) { toast(er.message, true); }
+    };
+    im.onerror = function () { toast('Gambar tidak bisa dibuka.', true); };
+    im.src = url; e.target.value = '';
+  });
+  g('ev-add').addEventListener('click', function () { D.events.push({ id: '', title: '', date: '', dur: 20, from: '', to: '', slots: [], venue: '', note: '', poster: '' }); renderEvents(); });
+  g('ev-save').addEventListener('click', async function () {
+    try { var j = await api('events_save', { events: D.events }); D.events = j.events; renderEvents(); toast('Event tersimpan.'); } catch (er) { toast(er.message, true); }
+  });
+
+  /* ---------- Pengaturan: email & logo ---------- */
+  function renderSet() {
+    g('s-email').value = D.settings.email || '';
+    var l = D.settings.logo; g('lg-pv').hidden = !l; if (l) g('lg-pv').src = l;
+    g('logo').hidden = !l; if (l) g('logo').src = l;
+  }
+  g('s-save').addEventListener('click', async function () {
+    try { var j = await api('settings_save', { email: g('s-email').value }); D.settings = j.settings; toast('Email tersimpan.'); } catch (er) { toast(er.message, true); }
+  });
+  g('lg-pick').addEventListener('click', function () { g('lg-file').click(); });
+  g('lg-file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = async function () {
+      var s = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      try { var j = await api('logo_upload', { data: c.toDataURL('image/png') }); D.settings = j.settings; renderSet(); toast('Logo diganti.'); } catch (er) { toast(er.message, true); }
+    };
+    im.onerror = function () { toast('Gambar tidak bisa dibuka.', true); };
+    im.src = url; e.target.value = '';
+  });
+  g('lg-del').addEventListener('click', async function () {
+    try { var j = await api('logo_delete'); D.settings = j.settings; renderSet(); toast('Kembali ke logo rubah.'); } catch (er) { toast(er.message, true); }
+  });
+
+  function renderAll() { renderTable(); renderEvents(); renderSet(); }
+  var s = saved();
+  if (s) { pw = s; g('remember').checked = !!(function () { try { return localStorage.getItem('kf-pw'); } catch (e) { return ''; } })(); enter(); } else showLogin('');
+})();
+</script>
+</body>
+</html>

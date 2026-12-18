@@ -30,8 +30,75 @@ p{margin:0}
 .btn.alt{background:var(--card);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+#prog{position:fixed;top:0;left:0;right:0;height:4px;background:var(--fox);transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
+.snav{position:sticky;top:0;z-index:40;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--bg);border-bottom:3px solid var(--line);scrollbar-width:none}
+.snav::-webkit-scrollbar{display:none}
+.snav a{flex:none;padding:6px 14px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none}
+.snav a:hover{background:var(--sun);color:var(--on-fox)}
+.notifs{display:grid;gap:8px;padding:10px 16px 0;max-width:720px;margin:0 auto}
+.notifs:empty{display:none}
+.notif{display:flex;gap:10px;align-items:center;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 var(--shadow);font-weight:700;font-size:14px;line-height:1.4;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+.notif span{flex:1}.notif [data-go]{cursor:pointer;text-decoration:underline}
+.notif button{flex:none;min-width:36px;min-height:36px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:800 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+img.fox{object-fit:contain}
+.js .shot{opacity:0;transform:translateY(46px) rotate(var(--r,0deg)) scale(.92);transition:opacity .6s ease,transform .75s cubic-bezier(.2,.9,.3,1.25),box-shadow .15s}
+.js .shot.in{opacity:1;transform:none}
+.js .shot.in:hover{transform:translate(1px,1px)}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+.js .rv.in{opacity:1;transform:none}
+.shot img{transition:transform .5s}.shot:hover img{transform:scale(1.04)}.shot{overflow:hidden}
+.step{display:flex;align-items:center;gap:10px;font-family:'Dela Gothic One',sans-serif;font-size:18px}
+.step .n{display:grid;place-items:center;width:34px;height:34px;border:2.5px solid var(--line);border-radius:50%;background:var(--sun);color:var(--on-fox);font-size:16px}
+.grp{display:grid;gap:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-b,.evc{display:grid;gap:2px;text-align:left;padding:12px;border:2.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:64px;align-content:center}
+.seg-b b,.evc b{font-weight:800;font-size:15px}
+.seg-b span,.evc span{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
+.evc em{font-style:normal;font-weight:800;font-size:12.5px;color:var(--fox-ink)}
+.seg-b.on,.evc.on{background:var(--fox);color:var(--on-fox);box-shadow:3px 3px 0 var(--shadow)}
+.seg-b.on span,.evc.on span,.evc.on em{color:var(--on-fox)}
+.seg-b:disabled,.evc:disabled{opacity:.5;cursor:not-allowed}
+.evs{display:grid;gap:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.slot{min-height:44px;border:2.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:800 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.slot.on{background:var(--fox);color:var(--on-fox);box-shadow:2px 2px 0 var(--shadow)}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.tk{display:grid;gap:12px;border-top:3px dashed var(--line);padding-top:18px;animation:pop .5s}
+.tk h3{font-size:20px}
+.tk-img{width:100%;height:auto;border:2.5px solid var(--line);border-radius:12px;background:#fff}
+.tk-steps{margin:0;padding-left:20px;font-size:14px;font-weight:600;line-height:1.7}
+.sched{padding:36px 0 8px}
+.sched h2{font-size:clamp(22px,6vw,28px);margin-bottom:6px}
+.day{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:3px 3px 0 var(--shadow)}
+.day h3{font:800 15px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2.5px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:800;font-size:13px;background:var(--bg)}
+.pill.blk{background:var(--sun);color:var(--on-fox)}
+</style>
+<style>
+.car{position:relative;height:clamp(390px,115vw,540px);margin-top:6px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1100px;outline-offset:-3px}
+.car-track{position:absolute;inset:0}
+.car-slide{position:absolute;left:50%;top:50%;width:min(64%,290px);aspect-ratio:3/4;border:2.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:4px 4px 0 var(--shadow);cursor:pointer;
+transform:translate(-50%,-50%) translateX(calc(var(--d,0)*58%)) scale(calc(1.06 - var(--a,0)*.24)) rotateY(calc(var(--d,0)*-14deg));
+opacity:calc(1 - var(--a,0)*.3);filter:brightness(calc(1 - var(--a,0)*.14));
+transition:transform .75s cubic-bezier(.22,.9,.3,1),opacity .6s,filter .6s,box-shadow .5s}
+.car-slide.is-c{box-shadow:8px 8px 0 var(--shadow),0 20px 40px rgba(0,0,0,.28)}
+.car-slide.far{opacity:0;pointer-events:none}
+.car-slide img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.car-nav{position:absolute;top:50%;z-index:20;transform:translateY(-50%);width:44px;height:44px;border:2.5px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font:800 24px/1 sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--shadow)}
+.car-nav.prev{left:4px}.car-nav.next{right:4px}
+.car-info{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-weight:800;font-size:14px}
+.car-info #car-n{color:var(--muted);flex:none}
+.evp{display:block;width:100%;height:auto;max-height:220px;object-fit:cover;border:2px solid var(--line);border-radius:10px;margin-bottom:6px}
+.day .evp{max-height:none}
+</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<div id="prog" aria-hidden="true"></div>
 
 <div class="banner" id="banner" role="status" hidden>
 <style>
@@ -40,6 +107,7 @@ p{margin:0}
 </style>
 <span class="b-tag">Info slot</span><span id="banner-text"></span>
 </div>
+<div class="notifs" id="notifs" aria-live="polite"></div>
 
 <header class="hero">
 <style>
@@ -64,7 +132,8 @@ body:not(.ready) .hero-copy{visibility:hidden}
 <button type="button" class="btn alt" id="cta2" data-go="aturan">Baca aturannya</button>
 </div>
 </div>
-<svg class="fox" viewBox="0 0 120 120" aria-hidden="true">
+<img class="fox" id="logo" alt="Logo Kameko Foxie" hidden>
+<svg class="fox" id="fox-svg" viewBox="0 0 120 120" aria-hidden="true">
 <path d="M60 108 L12 64 L16 12 L48 36 Q60 32 72 36 L104 12 L108 64 Z" fill="var(--fox)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
 <path d="M23 27 L40 40 L22 52 Z" fill="var(--sun)"/>
 <path d="M97 27 L80 40 L98 52 Z" fill="var(--sun)"/>
@@ -75,8 +144,29 @@ body:not(.ready) .hero-copy{visibility:hidden}
 </svg>
 </div>
 </header>
+<nav class="snav" aria-label="Menu halaman"><a href="#portofolio">Portofolio</a><a href="#paket">Paket</a><a href="#jadwal">Jadwal</a><a href="#aturan">Aturan</a><a href="#form">Booking</a></nav>
 
 <main>
+
+<section class="promo" id="promo" hidden>
+<style>
+.promo{padding:26px 0 6px}
+.promo h2{display:flex;align-items:center;gap:10px}
+.dc-logo{display:inline-grid;place-items:center;width:44px;height:44px;background:#FFD23F;color:#1B1534;font:400 18px/1 'Dela Gothic One',sans-serif;clip-path:polygon(50% 0%,61% 12%,75% 6%,79% 21%,94% 25%,88% 39%,100% 50%,88% 61%,94% 75%,79% 79%,75% 94%,61% 88%,50% 100%,39% 88%,25% 94%,21% 79%,6% 75%,12% 61%,0% 50%,12% 39%,6% 25%,21% 21%,25% 6%,39% 12%)}
+.pk{position:relative}
+.pk .dc{position:absolute;top:-14px;right:-10px;width:66px;height:66px;display:grid;place-items:center;background:#FFD23F;color:#1B1534;font:400 15px/1 'Dela Gothic One',sans-serif;clip-path:polygon(50% 0%,61% 12%,75% 6%,79% 21%,94% 25%,88% 39%,100% 50%,88% 61%,94% 75%,79% 79%,75% 94%,61% 88%,50% 100%,39% 88%,25% 94%,21% 79%,6% 75%,12% 61%,0% 50%,12% 39%,6% 25%,21% 21%,25% 6%,39% 12%);transform:rotate(12deg);z-index:1}
+.pk-img{width:100%;aspect-ratio:4/3;object-fit:cover;border:2.5px solid var(--line);border-radius:10px}
+.pk .pr s{font-size:14px;color:var(--muted);margin-right:4px}
+.prt{position:relative;overflow:hidden;padding-top:14px;border-radius:12px}
+.prt-slot{position:absolute;left:0;right:0;top:0;height:14px;background:#1B1534;border-radius:7px;z-index:2;box-shadow:0 3px 0 rgba(27,21,52,.25)}
+.cd-wrap{position:relative}
+.cd-img{width:100%;height:auto;display:block;border:2.5px solid var(--line);border-radius:12px;background:#fff}
+.cd-stamp{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;border:4px double #FF6A2B;color:#FF6A2B;background:rgba(255,241,232,.92);display:grid;place-items:center;font:400 clamp(14px,3.6vw,28px)/1 'Dela Gothic One',sans-serif;transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none}
+.kc-in{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}.kc-in input[type=text]{flex:1 1 220px}
+.kc-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+<div class="wrap"><h2><span class="dc-logo" aria-hidden="true">%</span>Lagi diskon!</h2><p class="sub">Paket yang lagi harga spesial, jangan sampai kelewatan.</p><div class="pk-grid" id="promo-grid"></div></div>
+</section>
 
 <section class="gal" id="portofolio" hidden>
 <style>
@@ -92,8 +182,13 @@ body:not(.ready) .hero-copy{visibility:hidden}
 </style>
 <div class="wrap">
 <h2>Portofolio</h2>
-<p class="sub">Hasil sesi sebelumnya. Ketuk foto untuk memperbesar.</p>
-<div class="grid" id="grid"></div>
+<p class="sub">Hasil sesi sebelumnya. Geser untuk melihat foto lain, ketuk foto tengah untuk memperbesar.</p>
+<div class="car" id="car" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Foto portofolio, geser atau gunakan tombol panah">
+<div class="car-track" id="car-track"></div>
+<button type="button" class="car-nav prev" aria-label="Foto sebelumnya">&#8249;</button>
+<button type="button" class="car-nav next" aria-label="Foto berikutnya">&#8250;</button>
+</div>
+<div class="car-info"><span id="car-cap"></span><span id="car-n"></span></div>
 </div>
 </section>
 
@@ -159,11 +254,23 @@ body:not(.ready) .hero-copy{visibility:hidden}
 </div>
 </section>
 
-<section class="book" id="public-schedule">
-<style>
-.schedule-grid{display:grid;gap:12px}.schedule-event{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--shadow)}.schedule-event h3{font-size:17px;margin-bottom:4px}.schedule-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px}.schedule-slot{border:2px solid var(--line);border-radius:10px;padding:8px;font-size:12px;font-weight:800;background:var(--bg)}.schedule-slot.booked{background:var(--sun);color:var(--on-fox)}.schedule-slot.available{border-style:dashed;color:var(--muted)}
-</style>
-<div class="wrap"><h2>Jadwal event</h2><p class="sub">Lihat slot yang sudah terisi dan yang masih tersedia. Data client tidak ditampilkan.</p><div class="schedule-grid" id="public-schedule-list"><p class="hint">Memuat jadwal...</p></div></div>
+<section class="sched" id="jadwal" hidden>
+<div class="wrap">
+<h2>Jadwal terisi</h2>
+<p class="sub">Jam yang sudah terbooking (tanpa nama). Tanggal yang tidak tercantum masih kosong.</p>
+<div id="sched-list"></div>
+</div>
+</section>
+
+<section class="kartu" id="kartu">
+<div class="wrap" style="padding:30px 0 6px">
+<h2>Kartu stamp</h2>
+<p class="sub">Tiap booking yang selesai dapat 1 stamp. Stamp ke-5 gratis 1 paket, stamp ke-10 bisa ditukar ke paket tertinggi.</p>
+<div class="kc-in"><input type="text" id="kc-code" placeholder="Kode kartu atau no. tiket (KF-XXXXXX)" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" id="kc-go">Cek kartu</button><button type="button" class="btn alt" id="kc-pick">Unggah gambar kartu</button><input type="file" id="kc-file" accept="image/*" hidden></div>
+<p class="hint" id="kc-msg" role="status" aria-live="polite"></p>
+<p class="hint" id="kc-empty">Belum punya kartu? Tenang, kartu dibuat otomatis setelah sesi pertamamu selesai. Setelah itu masukkan no. tiketmu di sini untuk mengambilnya, dan unduh jadi gambar .jpeg.</p>
+<div id="kc-box" hidden><div id="kc-paper"></div><div class="kc-acts"><a class="btn alt" id="kc-dl" download="kartu-stamp.jpeg" href="#">Unduh kartu (.jpeg)</a><button type="button" class="btn alt" id="kc-forget">Lepas kartu</button></div><p class="hint" id="kc-info"></p></div>
+</div>
 </section>
 
 <section class="book" id="form">
@@ -171,9 +278,8 @@ body:not(.ready) .hero-copy{visibility:hidden}
 .book{padding:44px 0 24px}
 .book-card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:20px 16px 22px;box-shadow:6px 6px 0 var(--shadow);display:grid;gap:18px}
 .field{display:grid;gap:6px;font-weight:800;font-size:14px}
-.field input,.field select,.field textarea{width:100%;min-height:50px;border:2.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:500 16px 'Plus Jakarta Sans',system-ui,sans-serif}
-.field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.8}
-.field textarea{border:2.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;resize:vertical}
+.field input,.field select{width:100%;min-height:50px;border:2.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font:500 16px 'Plus Jakarta Sans',system-ui,sans-serif}
+.field input::placeholder{color:var(--muted);opacity:.8}
 .hint{font-weight:600;font-size:13px;color:var(--muted);line-height:1.5}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;cursor:pointer}
 .check input{flex:none;width:26px;height:26px;margin:1px 0 0;accent-color:var(--fox)}
@@ -187,35 +293,60 @@ body:not(.ready) .hero-copy{visibility:hidden}
 <div class="wrap">
 <h2>Booking sesi foto</h2>
 <p class="sub">Jika kakak berminat, silakan isi form berikut. Boleh dikosongkan dulu dan dilengkapi langsung di DM.</p>
-<form class="book-card" id="bookform" autocomplete="on" novalidate>
-<label class="field" for="f-type">Jenis sesi
-<select id="f-type" name="type"><option value="event">Event Session</option><option value="private">Private Session</option></select></label>
-<label class="field" for="f-nama">Nama panggung
-<input type="text" id="f-nama" name="nama" maxlength="80" placeholder="Nama kamu"></label>
-<label class="field" for="f-ig">Instagram
-<input type="text" id="f-ig" name="instagram" maxlength="50" placeholder="@username" autocapitalize="none"></label>
-<label class="field" for="f-cosplay">Cosplay apa?
-<input type="text" id="f-cosplay" name="cosplay" maxlength="140" placeholder="Karakter dan judul series"></label>
-<label class="field" for="f-orang">Jumlah orang
-<select id="f-orang" name="participants"><option value="">Pilih jumlah</option><option>1 orang (Solo)</option><option>2 orang (Pair)</option><option>3 orang (Grup)</option><option>4 orang (Grup)</option><option>5 orang atau lebih (Grup)</option></select></label>
-<div id="event-fields">
-<label class="field" for="f-event">Pilih event
-<select id="f-event"><option value="">Memuat event...</option></select></label>
-<label class="field" for="f-slot">Pilih slot (30 menit)
-<select id="f-slot" disabled><option value="">Pilih event terlebih dahulu</option></select></label>
-<p class="hint" id="event-venue"></p>
+<form class="book-card" id="bookform" autocomplete="off" novalidate>
+<div class="step"><span class="n">1</span>Pilih sesi</div>
+<div class="seg" role="group" aria-label="Jenis sesi">
+<button type="button" class="seg-b on" data-type="private" aria-pressed="true"><b>Private session</b><span>Tanggal &amp; jam bebas kakak pilih</span></button>
+<button type="button" class="seg-b" data-type="event" id="seg-event" aria-pressed="false" disabled><b>Event session</b><span id="seg-event-sub">Belum ada event dibuka</span></button>
 </div>
-<div id="private-fields" hidden>
-<label class="field" for="f-date">Tanggal yang diinginkan<input type="date" id="f-date"></label>
-<label class="field" for="f-time">Jam mulai<input type="time" id="f-time"></label>
-<label class="field" for="f-duration">Durasi yang diinginkan<select id="f-duration"><option value="30">30 menit</option><option value="60">1 jam</option><option value="90">1,5 jam</option><option value="120">2 jam</option><option value="150">2,5 jam</option><option value="180">3 jam</option><option value="240">4 jam</option></select></label>
-<label class="field" for="f-venue-status">Status venue<select id="f-venue-status"><option value="Belum ditentukan">Belum ditentukan</option><option value="Sudah ada venue">Sudah ada venue</option><option value="Butuh diskusi">Butuh diskusi</option></select></label>
-<label class="field" for="f-venue">Lokasi / venue (jika ada)<input type="text" id="f-venue" maxlength="180" placeholder="Nama tempat atau area"></label>
+<div class="grp" id="pv-private">
+<label class="field" for="f-date">Tanggal<input type="date" id="f-date"></label>
+<label class="field" for="f-dur">Durasi sesi<select id="f-dur"><option value="60">1 jam</option><option value="90">1,5 jam</option><option value="120">2 jam</option><option value="180">3 jam</option></select></label>
+<div><p class="pv-label">Jam mulai <span class="hint" id="slot-hint"></span></p><div class="slots" id="slots-p"></div></div>
+<label class="field" for="f-venue">Venue / lokasi<input type="text" id="f-venue" placeholder="mis. taman kota, studio, atau belum tahu"></label>
 </div>
-<label class="field" for="f-notes">Catatan tambahan (opsional)<textarea id="f-notes" rows="3" maxlength="600" placeholder="Konsep, properti khusus, dan request lainnya"></textarea></label>
-<label class="check" for="f-setuju"><input type="checkbox" id="f-setuju" name="setuju"><span>Aku sudah baca dan setuju dengan T&amp;C di atas.</span></label>
-<div class="actions"><button type="submit" class="btn" id="submit-book">Kirim pengajuan booking</button><p class="status" id="status" role="status" aria-live="polite"></p><div class="row" id="ticket-result" hidden><strong>Pengajuan berhasil diterima!</strong><p id="ticket-detail"></p><p class="hint">Simpan nomor tiket ini. Admin akan memeriksa pengajuan dan menghubungi kamu melalui Instagram.</p></div><p class="hint">Pengajuan belum menjadi booking final sampai dikonfirmasi admin. Untuk pembayaran, admin akan menghubungi melalui DM.</p></div>
-<input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+<div class="grp" id="pv-event" hidden>
+<div class="evs" id="ev-list"></div>
+<div id="ev-slots-wrap" hidden><label class="field" for="f-slots">Jumlah slot<select id="f-slots"></select></label><p class="hint">Butuh sesi lebih lama? Ambil 2 atau 3 slot berurutan (semua jamnya harus kosong).</p><p class="pv-label">Pilih jam</p><div class="slots" id="slots-e"></div></div>
+</div>
+<div class="step"><span class="n">2</span>Data kakak</div>
+<div id="f-pkg-w" hidden><label class="field" for="f-pkg">Paket<select id="f-pkg"></select></label></div>
+<div id="rw-w" hidden><label class="field" for="f-reward">Hadiah kartu stamp<select id="f-reward"></select></label></div>
+<p class="hint">Punya kartu stamp? Cek dulu di bagian <a href="#kartu">Kartu stamp</a> supaya stampnya nambah.</p>
+<label class="field" for="f-nama">Nama Panggung/IG<input type="text" id="f-nama" name="nama" placeholder="mis. @namakamu" autocapitalize="none"></label>
+<label class="field" for="f-cosplay">Cosplay apa?<input type="text" id="f-cosplay" name="cosplay" placeholder="Karakter dan judul series"></label>
+<div>
+<label class="field" for="f-orang">Berapa orang?
+<select id="f-orang" name="orang">
+<option value="">Pilih jumlah</option>
+<option value="1 orang (Solo)">1 orang (Solo)</option>
+<option value="2 orang (Pair)">2 orang (Pair)</option>
+<option value="3 orang (Grup)">3 orang (Grup)</option>
+<option value="4 orang (Grup)">4 orang (Grup)</option>
+<option value="5 orang atau lebih (Grup)">5 orang atau lebih (Grup)</option>
+</select></label>
+<p class="hint" id="orang-hint" hidden>Pair dan grup kena biaya tambahan per orang atau penyesuaian paket (lihat aturan jumlah orang).</p>
+</div>
+<label class="field" for="f-note">Catatan (opsional)<input type="text" id="f-note" placeholder="Properti besar, konsep khusus, dll"></label>
+<div class="step"><span class="n">3</span>Buat tiket</div>
+<div class="msg" id="sum" aria-live="polite"></div>
+<label class="check" for="f-setuju">
+<input type="checkbox" id="f-setuju" name="setuju">
+<span>Aku sudah baca dan setuju dengan T&amp;C di atas.</span></label>
+<div class="actions">
+<button type="button" class="btn" id="mk">Buat tiket booking</button>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</div>
+<div class="tk" id="ticket" hidden tabindex="-1">
+<h3>Tiketmu sudah jadi &#10024;</h3>
+<div class="prt"><i class="prt-slot"></i><div class="prt-paper" id="tk-paper"><img class="tk-img" id="tk-img" alt="Tiket booking"></div></div>
+<ol class="tk-steps"><li id="tk-s1">Mengirim tiket ke admin...</li><li><b>Tunggu info rekening</b> lewat DM Instagram.</li><li>Setelah DP dikonfirmasi, jadwal kakak resmi terkunci.</li></ol>
+<a class="btn" id="tk-mail" href="#">Kirim tiket ke email</a>
+<a class="btn alt" id="tk-dl" href="#" download="tiket.png">Unduh gambar tiket</a>
+<button type="button" class="btn alt" id="tk-copy">Salin kode tiket</button>
+<a class="btn alt" id="dm" href="https://ig.me/m/kameko_foxie" target="_blank" rel="noopener noreferrer">Buka DM Instagram</a>
+<p class="hint" id="tk-hint" hidden>Email tujuan: <b id="tk-to"></b>. Kalau email tidak terbuka, salin kode tiket lalu kirim manual.</p>
+</div>
 </form>
 </div>
 </section>
@@ -267,6 +398,8 @@ footer a{color:var(--fox-ink);font-weight:800}
 
 <noscript><p style="padding:24px;text-align:center">Aktifkan JavaScript untuk melihat halaman ini.</p></noscript>
 
+<script src="/kf-ticket.js"></script>
+<script src="/kf-card.js"></script>
 <script>
 (function () {
   var g = function (id) { return document.getElementById(id); };
@@ -279,6 +412,25 @@ footer a{color:var(--fox-ink);font-weight:800}
   var ig = 'kameko_foxie', photos = [], KEY = 'kf-content-v1', lastJson = '';
 
   /* ---------- Isi halaman dari API ---------- */
+  var rp = KF.rp, PK = [], LOY = {}, CUR = null, initDone = false;
+  function isOn(p) { return p.disc > 0 && p.disc < p.base; }
+  function eff(p) { return isOn(p) ? p.disc : p.base; }
+  function pkHtml(p) {
+    var on = isOn(p), pct = on ? Math.round((1 - p.disc / p.base) * 100) : 0;
+    return '<div class="pk">' + (on ? '<span class="dc" aria-label="Diskon ' + pct + ' persen">-' + pct + '%</span>' : '') +
+      (p.img ? '<img class="pk-img" loading="lazy" src="' + esc(p.img) + '" alt="Contoh hasil foto ' + esc(p.name) + '">' : '') +
+      '<h3>' + esc(p.name) + '</h3>' + (p.base ? '<div class="pr">' + (on ? '<s>' + rp(p.base) + '</s>' : '') + rp(eff(p)) + '</div>' : (p.price ? '<div class="pr">' + esc(p.price) + '</div>' : '')) +
+      (p.desc ? '<p>' + esc(p.desc) + '</p>' : '') + '</div>';
+  }
+  function fillReward() {
+    var s = g('f-reward'), h2 = '<option value="">Tidak pakai hadiah</option>';
+    var fr = PK.filter(function (p) { return p.id === LOY.freeId; })[0], tp = PK.slice().sort(function (a, b) { return b.base - a.base; })[0];
+    if (CUR) {
+      if (CUR.stamps >= 5 && !CUR.claimed[5] && fr) h2 += '<option value="5">Hadiah 5 stamp: GRATIS ' + esc(fr.name) + '</option>';
+      if (CUR.stamps >= 10 && !CUR.claimed[10] && tp) h2 += '<option value="10">Hadiah 10 stamp: tukar ' + esc(tp.name) + '</option>';
+    }
+    s.innerHTML = h2; g('rw-w').hidden = s.options.length < 2;
+  }
   function render(c) {
     ig = c.site.ig;
 
@@ -291,17 +443,17 @@ footer a{color:var(--fox-ink);font-weight:800}
 
     photos = c.portfolio;
     g('portofolio').hidden = !photos.length;
-    g('grid').innerHTML = photos.map(function (p, i) {
-      var dim = p.w && p.h ? ' width="' + p.w + '" height="' + p.h + '"' : '';
-      return '<button type="button" class="shot" data-i="' + i + '" aria-label="Perbesar foto' + (p.caption ? ': ' + esc(p.caption) : '') + '">' +
-        '<img loading="lazy" decoding="async" src="' + esc(p.url) + '" alt="' + esc(p.caption || 'Foto portofolio') + '"' + dim + '>' +
-        (p.caption ? '<span class="cap">' + esc(p.caption) + '</span>' : '') + '</button>';
-    }).join('');
+    buildCar();
+    if (typeof watch === 'function') watch();
 
     g('paket').hidden = !c.packages.length;
-    g('pk-grid').innerHTML = c.packages.map(function (p) {
-      return '<div class="pk"><h3>' + esc(p.name) + '</h3>' + (p.price ? '<div class="pr">' + esc(p.price) + '</div>' : '') + (p.desc ? '<p>' + esc(p.desc) + '</p>' : '') + '</div>';
-    }).join('');
+    PK = c.packages; LOY = c.loyalty || {};
+    var promo = c.packages.filter(isOn);
+    g('promo').hidden = !promo.length; g('promo-grid').innerHTML = promo.map(pkHtml).join('');
+    g('pk-grid').innerHTML = c.packages.slice().sort(function (a, b) { return isOn(b) - isOn(a); }).map(pkHtml).join('');
+    var sp = g('f-pkg'), cv = sp.value;
+    sp.innerHTML = '<option value="">Pilih paket</option>' + c.packages.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.base ? ' · ' + rp(eff(p)) : '') + '</option>'; }).join('');
+    sp.value = cv; g('f-pkg-w').hidden = !c.packages.length; fillReward();
 
     g('facts-sec').hidden = !c.facts.length;
     g('facts').innerHTML = c.facts.map(function (f) { return '<div class="fact"><b>' + esc(f.value) + '</b><span>' + esc(f.label) + '</span></div>'; }).join('');
@@ -326,11 +478,12 @@ footer a{color:var(--fox-ink);font-weight:800}
     if (photos.length) { cta.textContent = 'Lihat portofolio'; cta.setAttribute('data-go', 'portofolio'); }
     else { cta.textContent = 'Baca aturannya'; cta.setAttribute('data-go', 'aturan'); }
 
-    g('send').href = 'https://ig.me/m/' + ig;
+    g('dm').href = 'https://ig.me/m/' + ig;
     g('ig-link').href = 'https://www.instagram.com/' + ig + '/';
     g('ig-link').textContent = '@' + ig;
 
     document.body.classList.add('ready');
+    if (!initDone) { initDone = true; autoCard(); }
   }
 
   function load() {
@@ -401,61 +554,350 @@ footer a{color:var(--fox-ink);font-weight:800}
     if (Math.abs(dx) > 50) showPhoto(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
-  /* ---------- Booking online ---------- */
-  var status = g('status'), bookingForm = g('bookform');
-  var eventCache = [];
-  function say(t, err) { status.textContent = t; status.className = 'status' + (err ? ' err' : ''); }
-  function selectedEvent() { return eventCache.find(function (e) { return e.id === g('f-event').value; }); }
+  /* ---------- Jadwal & booking ---------- */
+  var S = { booked: [], recent: [], events: [], settings: { email: 'japjapan2@gmail.com', logo: '' } };
+  var sel = { type: 'private', start: '', eventId: '' };
+  var TIMES = [];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  for (var hh = 8; hh <= 20; hh++) { TIMES.push(pad(hh) + ':00'); if (hh < 20) TIMES.push(pad(hh) + ':30'); }
+  function mins(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
+  function wibNow() { return new Date(Date.now() + 7 * 3600e3); }
+  function todayStr() { return wibNow().toISOString().slice(0, 10); }
+  function nowMin() { var d = wibNow(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
+  function isTaken(date, start, dur) {
+    var s = mins(start), e = s + dur;
+    return S.booked.some(function (b) { return b.date === date && s < mins(b.end) && mins(b.start) < e; });
+  }
+  function slotsN() { return Math.max(1, +g('f-slots').value || 1); }
+  function curEvent() { return S.events.filter(function (e) { return e.id === sel.eventId; })[0] || null; }
+  function evLeft(e) { return e.slots.filter(function (t) { return !isTaken(e.date, t, e.dur); }).length; }
+  function slotHtml(list, date, dur, ev, n) {
+    var today = todayStr(), nm = nowMin();
+    return list.map(function (t) {
+      var off = isTaken(date, t, dur) || (date === today && mins(t) <= nm);
+      if (ev && n > 1) for (var k = 1; k < n; k++) { var mm = mins(t) + k * ev.dur; if (ev.slots.indexOf(pad(Math.floor(mm / 60)) + ':' + pad(mm % 60)) < 0) off = true; }
+      if (off && t === sel.start) sel.start = '';
+      return '<button type="button" class="slot' + (t === sel.start ? ' on' : '') + '" data-t="' + t + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + (t === sel.start) + '">' + t + '</button>';
+    }).join('');
+  }
   function renderSlots() {
-    var ev = selectedEvent(), sel = g('f-slot');
-    sel.innerHTML = '';
-    if (!ev) { sel.add(new Option('Tidak ada event tersedia', '')); sel.disabled = true; g('event-venue').textContent = ''; return; }
-    sel.add(new Option('Pilih jam sesi', ''));
-    ev.slots.forEach(function (slot) { var label = slot.startTime + '–' + slot.endTime + (slot.status === 'booked' ? ' · BOOKED' : ' · Available'); var opt = new Option(label, slot.startTime); opt.disabled = slot.status !== 'available'; sel.add(opt); });
-    sel.disabled = false; g('event-venue').textContent = ev.date + ' · ' + ev.venue;
+    var date = g('f-date').value;
+    g('slot-hint').textContent = date ? '(yang dicoret sudah terisi)' : '(pilih tanggal dulu)';
+    g('slots-p').innerHTML = date ? slotHtml(TIMES, date, +g('f-dur').value) : '';
   }
-  function renderPublicSchedule() {
-    var el = g('public-schedule-list');
-    if (!eventCache.length) { el.innerHTML = '<p class="hint">Belum ada event yang dibuka. Pantau Instagram untuk informasi berikutnya.</p>'; return; }
-    el.innerHTML = eventCache.map(function(ev) { return '<article class="schedule-event"><h3>'+esc(ev.name)+'</h3><p class="hint">'+esc(ev.date)+' · '+esc(ev.startTime)+'–'+esc(ev.endTime)+' · '+esc(ev.venue)+'</p><div class="schedule-slots">'+ev.slots.map(function(slot){return '<div class="schedule-slot '+(slot.status==='booked'?'booked':'available')+'">'+esc(slot.startTime)+'–'+esc(slot.endTime)+'<br>'+(slot.status==='booked'?'BOOKED':'AVAILABLE')+'</div>';}).join('')+'</div></article>'; }).join('');
+  function renderEvents() {
+    var seg = g('seg-event');
+    seg.disabled = !S.events.length;
+    g('seg-event-sub').textContent = S.events.length ? 'Ikut jadwal event yang dibuka' : 'Belum ada event dibuka';
+    g('ev-list').innerHTML = S.events.map(function (e) {
+      var left = evLeft(e);
+      return '<button type="button" class="evc' + (e.id === sel.eventId ? ' on' : '') + '" data-e="' + esc(e.id) + '"' + (left ? '' : ' disabled') + '>' + (e.poster ? '<img class="evp" loading="lazy" src="' + esc(e.poster) + '" alt="Poster ' + esc(e.title) + '">' : '') + '<b>' + esc(e.title) + '</b><span>' +
+        esc(KF.fmtDate(e.date, true)) + (e.venue ? ' · ' + esc(e.venue) : '') + '</span><em>' + (left ? 'Sisa ' + left + ' slot' : 'Penuh') + '</em></button>';
+    }).join('');
+    var ev = curEvent();
+    g('ev-slots-wrap').hidden = !ev;
+    if (ev) {
+      var fs = g('f-slots'), cs = fs.value || '1';
+      fs.innerHTML = [1, 2, 3].map(function (k) { return '<option value="' + k + '">' + k + ' slot (' + ev.dur * k + ' menit)</option>'; }).join(''); fs.value = cs;
+      g('slots-e').innerHTML = slotHtml(ev.slots, ev.date, ev.dur * slotsN(), ev, slotsN());
+    }
+    if (sel.type === 'event' && !S.events.length) setType('private');
   }
-  async function loadEvents() {
-    var sel = g('f-event');
-    try {
-      var r = await fetch('/api/events', { headers: { Accept: 'application/json' } });
-      var data = await r.json(); if (!r.ok) throw new Error(data.error || 'Gagal memuat event.');
-      eventCache = data.events || []; renderPublicSchedule(); sel.innerHTML = '';
-      if (!eventCache.length) { sel.add(new Option('Belum ada event dibuka', '')); g('f-slot').innerHTML = '<option value="">Belum ada slot</option>'; g('f-slot').disabled = true; return; }
-      sel.add(new Option('Pilih event', ''));
-      eventCache.forEach(function (ev) { sel.add(new Option(ev.name + ' · ' + ev.date, ev.id)); });
-      renderSlots();
-    } catch (e) { sel.innerHTML = '<option value="">Jadwal belum bisa dimuat</option>'; say(e.message, true); }
+  function setType(t) {
+    sel.type = t; sel.start = '';
+    [].forEach.call(document.querySelectorAll('.seg-b'), function (b) { var on = b.getAttribute('data-type') === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    g('pv-private').hidden = t !== 'private'; g('pv-event').hidden = t !== 'event';
+    renderSlots(); renderEvents(); refresh();
   }
-  g('f-type').addEventListener('change', function () {
-    var priv = this.value === 'private'; g('private-fields').hidden = !priv; g('event-fields').hidden = priv; say('');
-  });
-  g('f-event').addEventListener('change', renderSlots);
-  bookingForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    if (!g('f-setuju').checked) { say('Centang persetujuan T&C dulu ya kak.', true); return; }
-    var type = g('f-type').value;
-    var payload = { type: type, clientName: g('f-nama').value.trim(), instagram: g('f-ig').value.trim(), cosplay: g('f-cosplay').value.trim(), participants: g('f-orang').value, notes: g('f-notes').value.trim(), agreed: true, website: g('f-website').value };
-    if (type === 'event') { payload.eventId = g('f-event').value; payload.startTime = g('f-slot').value; }
-    else { payload.date = g('f-date').value; payload.startTime = g('f-time').value; payload.duration = Number(g('f-duration').value); payload.venue = g('f-venue').value.trim(); payload.venueStatus = g('f-venue-status').value; }
-    if (!payload.clientName || !payload.instagram || !payload.cosplay || !payload.participants || (type === 'event' && (!payload.eventId || !payload.startTime)) || (type === 'private' && (!payload.date || !payload.startTime))) { say('Lengkapi semua informasi wajib dan pilihan jadwal ya kak.', true); return; }
-    var btn = g('submit-book'); btn.disabled = true; btn.textContent = 'Mengirim...'; say('');
-    try {
-      var r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      var data = await r.json(); if (!r.ok) throw new Error(data.error || 'Booking gagal dikirim.');
-      g('ticket-detail').textContent = data.ticket.id + ' · ' + data.ticket.date + ' · ' + data.ticket.startTime + '–' + data.ticket.endTime;
-      g('ticket-result').hidden = false; say('Pengajuan berhasil dikirim. Simpan nomor tiket kamu ya!');
-      bookingForm.reset(); g('private-fields').hidden = true; g('event-fields').hidden = false; await loadEvents();
-    } catch (er) { say(er.message, true); if (/Slot baru saja/.test(er.message)) await loadEvents(); }
-    finally { btn.disabled = false; btn.textContent = 'Kirim pengajuan booking'; }
-  });
-  loadEvents();
 
-  /* ---------- Tombol melayang ---------- */
+  var status = g('status'), agree = g('f-setuju');
+  function val(id) { return g(id).value.trim(); }
+  function say(t, err) { status.textContent = t; status.className = 'status' + (err ? ' err' : ''); }
+  function collect0() {
+    var ev = sel.type === 'event' ? curEvent() : null;
+    var date = ev ? ev.date : (sel.type === 'private' ? g('f-date').value : '');
+    var dur = ev ? ev.dur * slotsN() : +g('f-dur').value;
+    var miss = [];
+    if (sel.type === 'event' && !ev) miss.push('pilih event');
+    if (sel.type === 'private' && !date) miss.push('tanggal');
+    if (!sel.start) miss.push('jam mulai');
+    if (!val('f-nama')) miss.push('nama/IG');
+    if (!val('f-cosplay')) miss.push('cosplay');
+    if (!g('f-orang').value) miss.push('jumlah orang');
+    return { miss: miss, b: { id: '', type: sel.type, date: date, start: sel.start, dur: dur, name: val('f-nama'), cosplay: val('f-cosplay'), people: g('f-orang').value,
+      venue: sel.type === 'private' ? val('f-venue') : (ev ? ev.venue : ''), eventId: ev ? ev.id : '', event: ev ? ev.title : '', note: val('f-note') } };
+  }
+  function calc() {
+    var p = PK.filter(function (x) { return x.id === g('f-pkg').value; })[0], rw = +g('f-reward').value || 0;
+    if (!p) return null;
+    var ev = sel.type === 'event' ? curEvent() : null, n = ev ? slotsN() : 1, u = p.base ? eff(p) : 0;
+    return { p: p, n: n, u: u, rw: rw, tot: Math.max(0, u * n - (rw ? u : 0)) };
+  }
+  function rewardSync() {
+    var rw = +g('f-reward').value || 0, s = g('f-pkg');
+    if (rw) {
+      var p = rw === 5 ? PK.filter(function (x) { return x.id === LOY.freeId; })[0] : PK.slice().sort(function (a, b) { return b.base - a.base; })[0];
+      if (p) s.value = p.id;
+      s.disabled = true;
+    } else s.disabled = false;
+  }
+  function collect() {
+    var c = collect0(), b = c.b, k = calc();
+    b.slots = b.type === 'event' && b.eventId ? slotsN() : 1; b.pk = g('f-pkg').value; b.card = CUR ? CUR.id : ''; b.reward = k ? k.rw : 0;
+    if (PK.length && !b.pk) c.miss.push('paket');
+    b.pkg = k ? k.p.name : '';
+    b.price = k ? k.tot : 0;
+    b.priceText = k ? (k.u ? (k.rw && !k.tot ? 'GRATIS (hadiah kartu ' + k.rw + ' stamp)' : rp(k.tot) + (k.n > 1 ? ' (' + k.n + ' slot)' : '')) : (k.p.price || '-')) : '-';
+    return c;
+  }
+  function refresh() {
+    rewardSync();
+    var c = collect(), b = c.b;
+    var head = b.date && b.start ? KF.TYPE[b.type] + '\n' + KF.fmtDate(b.date) + '\n' + b.start + ' - ' + KF.end(b.start, b.dur) + ' WIB' : 'Pilih tanggal dan jam di langkah 1 dulu ya kak.';
+    g('sum').textContent = head + (b.pkg ? '\n\nPaket: ' + b.pkg + '\nHarga: ' + b.priceText : '') + (c.miss.length && b.start ? '\n\nBelum diisi: ' + c.miss.join(', ') : '');
+    var o = g('f-orang').value;
+    g('orang-hint').hidden = !(o && o.indexOf('Solo') === -1);
+    if (status.classList.contains('err') && !c.miss.length && agree.checked) say('', false);
+  }
+  function copyText(t) {
+    return new Promise(function (res) {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+        ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) {}
+      if (ok) return res(true);
+      try { navigator.clipboard.writeText(t).then(function () { res(true); }, function () { res(false); }); }
+      catch (e) { res(false); }
+    });
+  }
+  var lastCode = '';
+  g('mk').addEventListener('click', function () {
+    var c = collect(), b = c.b;
+    if (c.miss.length) { say('Lengkapi dulu: ' + c.miss.join(', ') + '.', true); return; }
+    if (!agree.checked) { say('Centang persetujuan T&C dulu ya kak.', true); agree.focus(); return; }
+    if (isTaken(b.date, b.start, b.dur)) { say('Yah, jam itu baru saja terisi. Pilih jam lain ya kak.', true); sel.start = ''; renderSlots(); renderEvents(); refresh(); return; }
+    b.id = KF.newId();
+    lastCode = KF.code({ i: b.id, t: b.type, d: b.date, s: b.start, u: b.dur, n: b.name, c: b.cosplay, p: b.people, v: b.venue, e: b.eventId, ev: b.event, x: b.note, k: b.pk, cd: b.card, rw: b.reward });
+    try { localStorage.setItem('kf-me', JSON.stringify({ n: b.name, c: b.cosplay, p: b.people })); } catch (e) {}
+    var L = ['Halo Kameko Foxie, ini tiket booking saya.', '', 'No. tiket: ' + b.id, 'Jenis: ' + KF.TYPE[b.type] + (b.event ? ' (' + b.event + ')' : ''),
+      'Tanggal: ' + KF.fmtDate(b.date), 'Jam: ' + b.start + ' - ' + KF.end(b.start, b.dur) + ' WIB', 'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people];
+    if (b.venue) L.push('Venue: ' + b.venue);
+    if (b.note) L.push('Catatan: ' + b.note);
+    L.push('', 'Kode tiket (jangan diubah):', lastCode);
+    var mail = g('tk-mail'), em = S.settings.email;
+    mail.hidden = true; g('tk-to').textContent = em || '(belum diatur, salin kode lalu kirim lewat DM)';
+    if (em) mail.href = 'mailto:' + em + '?subject=' + encodeURIComponent('Tiket Booking ' + b.id) + '&body=' + encodeURIComponent(L.join('\n'));
+    say('Membuat tiket...', false);
+    KF.draw(b, { confirmed: false, ig: ig, logo: S.settings.logo }).then(function (cv) {
+      var u = cv.toDataURL('image/png');
+      g('tk-img').src = u; g('tk-dl').href = u; g('tk-dl').setAttribute('download', 'tiket-' + b.id + '.png');
+      var tk = g('ticket'); tk.hidden = false; say('', false);
+      goTo(tk); try { tk.focus({ preventScroll: true }); } catch (e) {}
+      (g('tk-img').decode ? g('tk-img').decode() : Promise.resolve()).catch(function () {}).then(function () { KF.printAnim(g('tk-paper')); });
+      var s1 = g('tk-s1'); s1.textContent = 'Mengirim tiket ke admin...';
+      function fallback() {
+        s1.innerHTML = '<b>Kirim tiket ke email</b> lewat tombol di bawah (kode tiket sudah terisi otomatis).';
+        mail.hidden = !em; g('tk-hint').hidden = false;
+      }
+      fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: lastCode }) })
+        .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+        .then(function (x) {
+          if (x.r.ok && x.j.ok) { s1.innerHTML = '<b>Tiket sudah otomatis terkirim ke admin</b> \u2713'; }
+          else if (x.j && x.j.code === 'taken') { s1.textContent = 'Yah, jam itu baru saja terisi. Buat tiket lagi dengan jam lain ya kak.'; }
+          else fallback();
+        }).catch(fallback);
+    });
+  });
+  g('tk-copy').addEventListener('click', function () {
+    copyText(lastCode).then(function (ok) { say(ok ? 'Kode tiket sudah disalin.' : 'Kode belum bisa disalin otomatis. Pakai tombol email saja ya.', !ok); });
+  });
+  var f = g('bookform');
+  f.addEventListener('click', function (e) {
+    var sb = e.target.closest('.seg-b'), sl = e.target.closest('.slot'), ec = e.target.closest('.evc');
+    if (sb && !sb.disabled) setType(sb.getAttribute('data-type'));
+    else if (sl && !sl.disabled) { sel.start = sl.getAttribute('data-t'); renderSlots(); renderEvents(); refresh(); }
+    else if (ec && !ec.disabled) { sel.eventId = ec.getAttribute('data-e'); sel.start = ''; renderEvents(); refresh(); }
+  });
+  f.addEventListener('input', refresh);
+  f.addEventListener('change', function (e) { if (e.target.id === 'f-slots') { sel.start = ''; renderEvents(); } if (e.target.id === 'f-date' || e.target.id === 'f-dur') { renderSlots(); } refresh(); });
+  f.addEventListener('submit', function (e) { e.preventDefault(); });
+  g('f-date').min = todayStr();
+  try { var me = JSON.parse(localStorage.getItem('kf-me') || 'null'); if (me) { g('f-nama').value = me.n || ''; g('f-cosplay').value = me.c || ''; g('f-orang').value = me.p || ''; } } catch (e) {}
+
+  /* ---------- Jadwal terisi, notifikasi, logo ---------- */
+  function dismissed() { try { return JSON.parse(localStorage.getItem('kf-dis') || '[]'); } catch (e) { return []; } }
+  function renderNotifs() {
+    var dis = dismissed(), items = [];
+    S.events.slice(0, 3).forEach(function (e) {
+      var l = evLeft(e);
+      items.push({ k: 'ev' + e.id + '-' + l, go: true, t: '\uD83C\uDFAA Event "' + e.title + '" ' + KF.fmtDate(e.date, true) + (l ? ' \u00b7 sisa ' + l + ' slot, booking sekarang' : ' \u00b7 slot penuh') });
+    });
+    S.recent.slice(-2).forEach(function (r) { items.push({ k: 'dn' + r.date + r.start, t: '\u2728 Sesi ' + KF.fmtDate(r.date, true) + ' jam ' + r.start + ' sudah selesai. Terima kasih sudah booking!' }); });
+    g('notifs').innerHTML = items.filter(function (i) { return dis.indexOf(i.k) < 0; }).map(function (i) {
+      return '<div class="notif"><span' + (i.go ? ' data-go="form"' : '') + '>' + esc(i.t) + '</span><button type="button" data-x="' + esc(i.k) + '" aria-label="Tutup notifikasi">\u2715</button></div>';
+    }).join('');
+  }
+  g('notifs').addEventListener('click', function (e) {
+    var x = e.target.closest('[data-x]');
+    if (!x) return;
+    var d = dismissed(); d.push(x.getAttribute('data-x'));
+    try { localStorage.setItem('kf-dis', JSON.stringify(d.slice(-40))); } catch (er) {}
+    renderNotifs();
+  });
+  function renderSched() {
+    var days = {}, order = [];
+    S.booked.forEach(function (b) { if (!days[b.date]) { days[b.date] = []; order.push(b.date); } days[b.date].push(b); });
+    var h = order.map(function (d) {
+      return '<div class="day"><h3>' + esc(KF.fmtDate(d)) + '</h3><div class="pills">' + days[d].map(function (b) {
+        return '<span class="pill' + (b.type === 'block' ? ' blk' : '') + '">' + b.start + ' - ' + b.end + (b.type === 'block' ? ' tidak tersedia' : ' terbooking') + '</span>';
+      }).join('') + '</div></div>';
+    }).join('');
+    S.events.forEach(function (e) {
+      var l = evLeft(e);
+      h += '<div class="day"><h3>\uD83C\uDFAA ' + esc(e.title) + ' \u00b7 ' + esc(KF.fmtDate(e.date)) + '</h3>' + (e.poster ? '<img class="evp" loading="lazy" src="' + esc(e.poster) + '" alt="Poster ' + esc(e.title) + '">' : '') + '<p class="hint">' + (l ? 'Sisa ' + l + ' dari ' + e.slots.length + ' slot' : 'Semua slot sudah terisi') + (e.note ? ' \u00b7 ' + esc(e.note) : '') + '</p></div>';
+    });
+    g('jadwal').hidden = !h;
+    g('sched-list').innerHTML = h;
+  }
+  function applyLogo() {
+    var l = S.settings.logo, im = g('logo'), sv = g('fox-svg');
+    if (l) { im.src = l; im.hidden = false; sv.style.display = 'none'; } else { im.hidden = true; sv.style.display = ''; }
+  }
+  function loadSched() {
+    fetch('/api/schedule', { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
+      .then(function (j) {
+        S = { booked: j.booked || [], recent: j.recent || [], events: j.events || [], settings: j.settings || S.settings };
+        if (sel.eventId && !curEvent()) sel.eventId = '';
+        applyLogo(); renderSched(); renderNotifs(); renderSlots(); renderEvents(); refresh(); watch();
+      }).catch(function () {});
+  }
+  setInterval(loadSched, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadSched(); });
+  refresh();
+
+  /* ---------- Carousel portofolio ---------- */
+  var CAR_INTERVAL = 3500; /* jeda tiap foto, dalam milidetik */
+  var car = { cur: 0, timer: 0, hold: 0, hover: false, vis: true };
+  var carEl = g('car');
+  function carPlace() {
+    var n = photos.length, sl = g('car-track').children;
+    for (var i = 0; i < sl.length; i++) {
+      var d = i - car.cur;
+      if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
+      var a = Math.abs(d), el = sl[i];
+      if (el._d !== undefined && Math.abs(d - el._d) > 2) {
+        el.style.transition = 'none';
+        (function (x) { requestAnimationFrame(function () { requestAnimationFrame(function () { x.style.transition = ''; }); }); })(el);
+      }
+      el._d = d;
+      el.style.setProperty('--d', d); el.style.setProperty('--a', Math.min(a, 3));
+      el.style.zIndex = 20 - Math.min(a, 9);
+      el.classList.toggle('is-c', d === 0); el.classList.toggle('far', a >= 3);
+      if (a <= 2) { var im = el.firstChild; if (!im.getAttribute('src')) im.setAttribute('src', im.getAttribute('data-src')); }
+    }
+    if (n) { g('car-cap').textContent = photos[car.cur].caption || ''; g('car-n').textContent = (car.cur + 1) + ' / ' + n; }
+  }
+  function carGo(delta) {
+    var n = photos.length; if (!n) return;
+    car.cur = (car.cur + delta + n) % n; carPlace();
+  }
+  function buildCar() {
+    var n = photos.length;
+    g('car-track').innerHTML = photos.map(function (p, i) {
+      return '<div class="car-slide" data-i="' + i + '"><img data-src="' + esc(p.url) + '" alt="' + esc(p.caption || 'Foto portofolio') + '" draggable="false"></div>';
+    }).join('');
+    if (car.cur >= n) car.cur = 0;
+    carEl.querySelector('.prev').hidden = carEl.querySelector('.next').hidden = n < 2;
+    carPlace();
+    clearInterval(car.timer);
+    if (!calm && n > 1) car.timer = setInterval(function () {
+      if (car.hover || !car.vis || document.hidden || Date.now() - car.hold < 6000) return;
+      carGo(1);
+    }, CAR_INTERVAL);
+  }
+  var sx = 0, mv = 0, drag = false;
+  carEl.addEventListener('pointerdown', function (e) { drag = true; sx = e.clientX; mv = 0; car.hold = Date.now(); });
+  carEl.addEventListener('pointermove', function (e) { if (drag) mv = e.clientX - sx; });
+  function carEnd(e, up) {
+    if (!drag) return; drag = false; car.hold = Date.now();
+    if (!up) return;
+    if (Math.abs(mv) > 40) { carGo(mv < 0 ? 1 : -1); return; }
+    if (Math.abs(mv) < 10) {
+      var sl = e.target.closest && e.target.closest('.car-slide');
+      if (!sl) return;
+      var i = +sl.getAttribute('data-i');
+      if (i === car.cur) openLb(i); else { car.cur = i; carPlace(); }
+    }
+  }
+  carEl.addEventListener('pointerup', function (e) { carEnd(e, true); });
+  carEl.addEventListener('pointercancel', function (e) { carEnd(e, false); });
+  carEl.addEventListener('mouseenter', function () { car.hover = true; });
+  carEl.addEventListener('mouseleave', function () { car.hover = false; });
+  carEl.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { carGo(-1); car.hold = Date.now(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { carGo(1); car.hold = Date.now(); e.preventDefault(); }
+    else if (e.key === 'Enter') openLb(car.cur);
+  });
+  carEl.querySelector('.prev').addEventListener('click', function () { carGo(-1); car.hold = Date.now(); });
+  carEl.querySelector('.next').addEventListener('click', function () { carGo(1); car.hold = Date.now(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { car.vis = es[0].isIntersecting; }).observe(carEl);
+
+  /* ---------- Animasi muncul saat scroll + garis kemajuan ---------- */
+  var io = (!calm && 'IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target, d = +el.getAttribute('data-d') || 0;
+      io.unobserve(el); setTimeout(function () { el.classList.add('in'); }, d);
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -5% 0px' }) : null;
+  /* ---------- Kartu stamp ---------- */
+  function seenGet(id) { try { return (JSON.parse(localStorage.getItem('kf-seen') || '{}')[id]) || 0; } catch (e) { return 0; } }
+  function seenSet(id, n) { try { var o = JSON.parse(localStorage.getItem('kf-seen') || '{}'); o[id] = n; localStorage.setItem('kf-seen', JSON.stringify(o)); } catch (e) {} }
+  function kmsg(t, err) { var m = g('kc-msg'); m.textContent = t; m.className = 'hint' + (err ? ' err' : ''); }
+  function showKartu(j, quiet) {
+    CUR = j.card; try { localStorage.setItem('kf-card', CUR.id); } catch (e) {}
+    g('kc-box').hidden = false; g('kc-empty').hidden = true; fillReward(); refresh();
+    var seen = seenGet(CUR.id), s = CUR.stamps;
+    g('kc-info').textContent = s + ' dari 10 stamp.' + (s >= 5 && !CUR.claimed[5] ? ' Hadiah stamp ke-5 siap dipakai saat booking.' : '') + (s >= 10 && !CUR.claimed[10] ? ' Hadiah stamp ke-10 siap ditukar!' : '');
+    return KF.showCard(g('kc-paper'), CUR, j.info, { logo: S.settings.logo, quiet: quiet, from: seen >= s ? s : Math.max(seen, s - 2) }).then(function (r) {
+      seenSet(CUR.id, s);
+      if (r && r.url) g('kc-dl').href = r.url;
+      g('kc-dl').setAttribute('download', 'kartu-stamp-' + CUR.id + '.jpeg');
+    });
+  }
+  function lookup(inp) {
+    kmsg('Mencari kartu...');
+    return KF.cardLookup(inp).then(function (j) { kmsg(''); return showKartu(j, false); }, function (e) { kmsg(e.message, true); });
+  }
+  function autoCard() {
+    var id = ''; try { id = localStorage.getItem('kf-card') || ''; } catch (e) {}
+    if (id) KF.cardLookup(id).then(function (j) { return showKartu(j, true); }, function () {});
+  }
+  g('kc-go').addEventListener('click', function () { lookup(g('kc-code').value); });
+  g('kc-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lookup(g('kc-code').value); } });
+  g('kc-pick').addEventListener('click', function () { g('kc-file').click(); });
+  g('kc-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) lookup(f); });
+  g('kc-forget').addEventListener('click', function () {
+    CUR = null; try { localStorage.removeItem('kf-card'); } catch (e) {}
+    g('kc-box').hidden = true; g('kc-empty').hidden = false; g('kc-paper').innerHTML = ''; kmsg(''); fillReward(); refresh();
+  });
+
+  function watch() {
+    [].forEach.call(document.querySelectorAll('.shot:not(.in),.rv:not(.in)'), function (el) { if (io) io.observe(el); else el.classList.add('in'); });
+  }
+  [].forEach.call(document.querySelectorAll('main section:not(#form) .wrap'), function (el) { el.classList.add('rv'); });
+  var prog = g('prog');
+  window.addEventListener('scroll', function () {
+    var m = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (m > 0 ? Math.min(1, scrollY / m) : 0) + ')';
+  }, { passive: true });
+
+/* ---------- Tombol melayang ---------- */
   var dock = g('dock');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
@@ -463,7 +905,7 @@ footer a{color:var(--fox-ink);font-weight:800}
     }, { threshold: 0.15 }).observe(g('form'));
   }
 
-  load();
+  load(); loadSched(); watch();
 })();
 </script>
 

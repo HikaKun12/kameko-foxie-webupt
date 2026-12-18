@@ -9,6 +9,11 @@
   to = "/admin.html"
   status = 200
 
+[[redirects]]
+  from = "/admin/jadwal"
+  to = "/admin-jadwal.html"
+  status = 200
+
 # Halaman admin tidak ingin muncul di Google
 [[headers]]
   for = "/admin*"
