@@ -3,6 +3,32 @@
   publish = "."
   functions = "netlify/functions"
 
+# Halaman publik dengan URL terpisah; konten tiap laman ditampilkan secara fokus.
+[[redirects]]
+  from = "/portfolio"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/paket"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/jadwal"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/aturan"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/booking"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/panduan"
+  to = "/index.html"
+  status = 200
+
 # Alamat /admin membuka halaman admin
 [[redirects]]
   from = "/admin"
