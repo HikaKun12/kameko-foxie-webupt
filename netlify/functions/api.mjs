@@ -1,7 +1,7 @@
 // Satu-satunya "backend" website: isi web, login admin, unggah foto, dan penyaji foto.
 // Tidak perlu diubah.
 import { getStore } from '@netlify/blobs';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 
 export const config = { path: '/api/*' };
 
@@ -83,6 +83,10 @@ const ident = (v, d) => {
   const s = String(v == null ? '' : v).replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 40);
   return s || d;
 };
+const money = (v) => { const n = Math.round(Number(v)); return n > 0 && n < 1e8 ? n : 0; };
+const digits = (s) => Number(String(s || '').replace(/\D/g, '')) || 0;
+const rp = (n) => 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const pidOf = (v, name) => ident(v, '') || createHash('sha1').update(String(name)).digest('hex').slice(0, 8);
 const rid = () => Math.random().toString(36).slice(2, 10);
 const has = (o, k) => !!o && o[k] !== undefined;
 
@@ -106,7 +110,12 @@ function sanitize(input) {
       : d.facts,
     packages: has(i, 'packages')
       ? arr(i.packages, 12)
-          .map((p) => ({ name: str(p && p.name, 60).trim(), price: str(p && p.price, 40).trim(), desc: str(p && p.desc, 500).trim() }))
+          .map((p) => {
+            const name = str(p && p.name, 60).trim();
+            const base = money(p && p.base) || digits(p && p.price);
+            let disc = money(p && p.disc); if (disc >= base) disc = 0;
+            return { id: pidOf(p && p.id, name), name, price: base ? rp(base) : str(p && p.price, 40).trim(), desc: str(p && p.desc, 500).trim(), img: link(p && p.img), base, disc };
+          })
           .filter((p) => p.name)
       : d.packages,
     portfolio: has(i, 'portfolio')
@@ -125,6 +134,7 @@ function sanitize(input) {
           .filter((r) => r.title || r.items.length)
       : d.rules,
     closing: has(i, 'closing') ? str(i.closing, 500).trim() : d.closing,
+    loyalty: { freeId: ident(i.loyalty && i.loyalty.freeId, '') },
   };
 }
 
@@ -169,6 +179,219 @@ function explain(e) {
     return 'Penyimpanan Netlify Blobs belum aktif untuk web ini. Pastikan web di-deploy lewat Netlify, lalu coba lagi.';
   }
   return 'Terjadi kesalahan: ' + m.slice(0, 200);
+}
+
+
+/* ---------- Jadwal booking ---------- */
+const SCHED = 'schedule.json';
+const DEFAULT_EMAIL = 'japjapan2@gmail.com';
+const hhmm = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)) ? String(v) : '');
+const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '');
+const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+const clk = (n) => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const durOf = (v) => { const n = Math.round(Number(v)); return n >= 15 && n <= 720 ? n : 60; };
+const wib = (offsetDays = 0) => new Date(Date.now() + 7 * 3600e3 + offsetDays * 864e5).toISOString().slice(0, 10);
+
+function cleanBooking(b) {
+  b = b && typeof b === 'object' ? b : {};
+  return {
+    id: str(b.id, 40) || rid(),
+    type: ['private', 'event', 'block'].includes(b.type) ? b.type : 'private',
+    date: ymd(b.date), start: hhmm(b.start), dur: durOf(b.dur),
+    name: str(b.name, 80).trim(), cosplay: str(b.cosplay, 120).trim(), people: str(b.people, 40).trim(),
+    venue: str(b.venue, 120).trim(), note: str(b.note, 400).trim(),
+    eventId: str(b.eventId, 40), ticket: str(b.ticket, 20).trim(),
+    status: b.status === 'done' ? 'done' : 'booked',
+    pk: ident(b.pk, ''), pkg: str(b.pkg, 60).trim(), price: money(b.price),
+    card: CARDID.test(String(b.card)) ? String(b.card) : '', reward: [5, 10].includes(Number(b.reward)) ? Number(b.reward) : 0,
+  };
+}
+function genSlots(from, to, dur) {
+  const out = [];
+  if (!from || !to) return out;
+  for (let t = mins(from); t + dur <= mins(to) && out.length < 60; t += dur) out.push(clk(t));
+  return out;
+}
+function cleanEvent(e) {
+  e = e && typeof e === 'object' ? e : {};
+  const dur = durOf(e.dur), from = hhmm(e.from), to = hhmm(e.to);
+  const slots = from && to && mins(to) > mins(from) ? genSlots(from, to, dur) : [...new Set(arr(e.slots, 60).map(hhmm).filter(Boolean))].sort();
+  return {
+    id: str(e.id, 40) || rid(), title: str(e.title, 80).trim(), date: ymd(e.date), dur, from, to, slots,
+    venue: str(e.venue, 120).trim(), note: str(e.note, 300).trim(),
+    poster: /^\/api\/poster\/[A-Za-z0-9._-]+\.jpg$/.test(String(e.poster)) ? e.poster : '',
+  };
+}
+async function readSched(strict) {
+  let d = null;
+  try { d = await store().get(SCHED, { type: 'json' }); } catch (e) { if (strict) throw e; }
+  d = d && typeof d === 'object' ? d : {};
+  const st = d.settings && typeof d.settings === 'object' ? d.settings : {};
+  return {
+    bookings: arr(d.bookings, 3000).map(cleanBooking).filter((b) => b.date && b.start),
+    events: arr(d.events, 100).map(cleanEvent).filter((e) => e.title && e.date),
+    settings: {
+      email: typeof st.email === 'string' ? st.email.slice(0, 120) : DEFAULT_EMAIL,
+      logo: /^\/api\/logo\.png\?v=\d+$/.test(String(st.logo)) ? st.logo : '',
+    },
+  };
+}
+const writeSched = (s) => store().setJSON(SCHED, s);
+function clash(list, b) {
+  if (b.status === 'done') return null;
+  const s = mins(b.start), e = s + b.dur;
+  return list.find((o) => o.id !== b.id && o.status === 'booked' && o.date === b.date && s < mins(o.start) + o.dur && mins(o.start) < e) || null;
+}
+const byTime = (a, b) => (a.date + a.start < b.date + b.start ? -1 : 1);
+
+/* ---------- Kartu stamp ---------- */
+const CARDID = /^[A-Z0-9]{10}$/;
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCardId = () => Array.from(randomBytes(10), (x) => ABC[x % 32]).join('');
+const baseOf = (p) => p.base || digits(p.price);
+const effOf = (p) => { const b = baseOf(p); return p.disc > 0 && p.disc < b ? p.disc : b; };
+const nname = (v) => String(v || '').toLowerCase().replace(/[@\s]/g, '');
+async function pkgInfo() {
+  let ct; try { ct = sanitize(await readContent()); } catch (e) { ct = sanitize(null); }
+  const free = ct.packages.find((p) => p.id === ct.loyalty.freeId) || null;
+  const top = ct.packages.slice().sort((x, y) => baseOf(y) - baseOf(x))[0] || null;
+  return { ct, free, top };
+}
+async function getCard(id) {
+  if (!CARDID.test(String(id))) return null;
+  try { const c = await store().get('card/' + id + '.json', { type: 'json' }); return c && typeof c === 'object' ? c : null; } catch (e) { return null; }
+}
+const putCard = (c) => store().setJSON('card/' + c.id + '.json', c);
+async function resolveCard(id) {
+  let c = await getCard(id);
+  for (let n = 0; c && c.next && n < 5; n++) { const nx = await getCard(c.next); if (!nx) break; c = nx; }
+  return c;
+}
+const blankCard = () => ({ id: newCardId(), stamps: 0, claimed: {}, tickets: [], created: Date.now() });
+const slotsN = (sc, b) => { const ev = sc.events.find((e) => e.id === b.eventId); return b.type === 'event' && ev && ev.dur ? Math.max(1, Math.round(b.dur / ev.dur)) : 1; };
+function priceFor(b, info, card, n) {
+  let pk = info.ct.packages.find((p) => p.id === b.pk) || null;
+  let rw = b.reward;
+  if (rw && !(card && card.stamps >= rw && !card.claimed[rw])) rw = 0;
+  if (rw === 5 && info.free) pk = info.free; else if (rw === 10 && info.top) pk = info.top;
+  if (!pk) return { pkg: b.pkg, price: b.price, reward: 0 };
+  const u = effOf(pk);
+  return { pkg: pk.name, price: Math.max(0, u * n - (rw ? u : 0)), reward: rw };
+}
+async function applyStamp(b, add, list) {
+  if (!add) {
+    const c = b.card ? await getCard(b.card) : null;
+    if (!c) return null;
+    if (c.tickets.includes(b.id)) {
+      c.tickets = c.tickets.filter((x) => x !== b.id); c.stamps = Math.max(0, c.stamps - 1);
+      for (const k of Object.keys(c.claimed)) if (c.claimed[k] === b.id) delete c.claimed[k];
+      await putCard(c);
+    }
+    return { id: c.id, stamps: c.stamps };
+  }
+  let c = b.card ? await resolveCard(b.card) : null;
+  if (!c && nname(b.name)) {
+    const mate = list.find((o) => o.id !== b.id && o.card && nname(o.name) === nname(b.name));
+    if (mate) c = await resolveCard(mate.card);
+  }
+  if (!c) c = blankCard();
+  const had = c.tickets.includes(b.id);
+  if (b.reward && !had && c.stamps >= b.reward && !c.claimed[b.reward]) c.claimed[b.reward] = b.id;
+  if (!had && c.stamps >= 10 && c.claimed[10]) { const nc = blankCard(); c.next = nc.id; await putCard(c); c = nc; }
+  if (!c.tickets.includes(b.id)) { c.tickets.push(b.id); c.stamps = Math.min(10, c.stamps + 1); }
+  b.card = c.id; await putCard(c);
+  return { id: c.id, stamps: c.stamps };
+}
+/* POST /api/card : cek kartu stamp (pakai kode kartu atau no. tiket) */
+async function cardApi(req) {
+  if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
+  let body = {};
+  try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
+  let c = null;
+  const id = String(body.card || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (id) c = await resolveCard(id);
+  else if (body.ticket) {
+    const t = str(body.ticket, 20).trim().toUpperCase();
+    const b = (await readSched(false)).bookings.find((x) => String(x.ticket).toUpperCase() === t);
+    if (!b) return json({ error: 'Nomor tiket tidak ditemukan.' }, 404);
+    if (b.status !== 'done' || !b.card) return json({ error: 'Sesi di tiket ini belum ditandai selesai, jadi stampnya belum masuk. Coba lagi nanti ya kak.' }, 404);
+    c = await resolveCard(b.card);
+  }
+  if (!c) return json({ error: 'Kartu tidak ditemukan.' }, 404);
+  const info = await pkgInfo();
+  return json({ ok: true, card: { id: c.id, stamps: c.stamps, claimed: { 5: !!c.claimed[5], 10: !!c.claimed[10] } }, info: { free: info.free ? info.free.name : '', top: info.top ? info.top.name : '' } });
+}
+
+/* GET /api/schedule : jadwal untuk halaman publik (TANPA nama pemesan) */
+async function schedule(req) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'Metode tidak didukung.' }, 405);
+  const s = await readSched(false), today = wib(), week = wib(-7);
+  return json({
+    booked: s.bookings.filter((b) => b.status === 'booked' && b.date >= today).sort(byTime)
+      .map((b) => ({ date: b.date, start: b.start, end: clk(mins(b.start) + b.dur), type: b.type === 'block' ? 'block' : 'booked', eventId: b.eventId })),
+    recent: s.bookings.filter((b) => b.status === 'done' && b.date >= week && b.type !== 'block').sort(byTime).map((b) => ({ date: b.date, start: b.start })),
+    events: s.events.filter((e) => e.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1)),
+    settings: s.settings,
+  }, 200, {
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+    'Netlify-CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+  });
+}
+
+const POSTER_URL = /^\/api\/poster\/([A-Za-z0-9._-]+\.jpg)$/;
+async function posterFile(name) {
+  let ab = null;
+  try { ab = await store().get('poster/' + name, { type: 'arrayBuffer' }); } catch (e) {}
+  if (!ab) return new Response('Poster tidak ditemukan', { status: 404 });
+  return new Response(ab, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'Netlify-CDN-Cache-Control': 'public, s-maxage=31536000' } });
+}
+
+async function logoFile() {
+  let ab = null;
+  try { ab = await store().get('logo.png', { type: 'arrayBuffer' }); } catch (e) {}
+  if (!ab) return new Response('Logo tidak ditemukan', { status: 404 });
+  return new Response(ab, { status: 200, headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable', 'Netlify-CDN-Cache-Control': 'public, s-maxage=31536000' } });
+}
+
+
+/* POST /api/booking : tiket dari client, dikirim otomatis ke email admin lewat Resend */
+const envKey = (k) => (globalThis.Netlify && Netlify.env && Netlify.env.get(k)) || process.env[k];
+async function booking(req) {
+  if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
+  let body = {};
+  try { body = await req.json(); } catch (e) { return json({ error: 'Permintaan tidak terbaca.' }, 400); }
+  const m = /^KF1\.([A-Za-z0-9_-]{8,3000})$/.exec(String((body && body.code) || ''));
+  if (!m) return json({ error: 'Kode tiket tidak valid.' }, 400);
+  let o = null;
+  try { o = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); } catch (e) {}
+  if (!o || typeof o !== 'object') return json({ error: 'Kode tiket tidak valid.' }, 400);
+  const b = cleanBooking({ type: o.t, date: o.d, start: o.s, dur: o.u, name: o.n, cosplay: o.c, people: o.p, venue: o.v, note: o.x, ticket: o.i, eventId: o.e, pk: o.k, card: o.cd, reward: o.rw });
+  if (b.type === 'block' || !b.date || !b.start || !b.name) return json({ error: 'Data tiket belum lengkap.' }, 400);
+  const key = envKey('RESEND_API_KEY');
+  if (!key) return json({ ok: false, code: 'no_mail', error: 'Pengiriman otomatis belum diaktifkan.' }, 503);
+  const st = store();
+  const ip = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'x';
+  const rk = 'rl/' + createHash('sha256').update(ip).digest('hex').slice(0, 16) + '-' + Math.floor(Date.now() / 3600e3);
+  let n = 0;
+  try { n = Number(await st.get(rk)) || 0; } catch (e) {}
+  if (n >= 6) return json({ error: 'Terlalu banyak percobaan. Coba lagi nanti.', code: 'limit' }, 429);
+  try { await st.set(rk, String(n + 1)); } catch (e) {}
+  const sc = await readSched(false);
+  if (!sc.settings.email) return json({ ok: false, code: 'no_mail', error: 'Email admin belum diatur.' }, 503);
+  if (clash(sc.bookings, { ...b, id: 'new' })) return json({ error: 'Jam itu sudah terisi.', code: 'taken' }, 409);
+  const cardNow = b.card ? await resolveCard(b.card) : null;
+  const pr = priceFor(b, await pkgInfo(), cardNow, slotsN(sc, b));
+  const text = ['Tiket booking baru', '', 'No. tiket: ' + b.ticket, 'Jenis: ' + b.type, 'Tanggal: ' + b.date, 'Jam: ' + b.start + ' - ' + clk(mins(b.start) + b.dur) + ' WIB',
+    'Nama: ' + b.name, 'Cosplay: ' + b.cosplay, 'Jumlah: ' + b.people, 'Venue: ' + b.venue, 'Catatan: ' + b.note, 'Paket: ' + (pr.pkg || '-'), 'Harga: ' + (pr.price ? rp(pr.price) : pr.reward ? 'GRATIS (hadiah kartu ' + pr.reward + ' stamp)' : '-'), 'Kartu stamp: ' + (cardNow ? cardNow.id : '-'), '', 'Kode tiket (tempel di admin/jadwal):', m[0]].join('\n');
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'Kameko Foxie <onboarding@resend.dev>', to: [sc.settings.email], subject: 'Tiket Booking ' + b.ticket + ' - ' + b.name, text }),
+    });
+    if (!r.ok) { console.error('resend gagal:', r.status, (await r.text()).slice(0, 300)); return json({ ok: false, code: 'no_mail', error: 'Email gagal dikirim.' }, 502); }
+  } catch (e) { console.error('resend error:', e && e.message); return json({ ok: false, code: 'no_mail', error: 'Email gagal dikirim.' }, 502); }
+  return json({ ok: true });
 }
 
 /* ---------- Jawaban ---------- */
@@ -272,36 +495,89 @@ async function admin(req) {
         return json({ ok: true });
       }
 
-      case 'listBookings': {
-        const [bookings, events] = await Promise.all([getBookings(), getEvents()]);
-        return json({ ok: true, bookings: bookings.sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.startTime || '').localeCompare(String(b.startTime || ''))), events });
+      case 'sched_load':
+        return json({ ok: true, ...(await readSched(true)) });
+
+      case 'sched_save': {
+        const s = await readSched(true);
+        const b = cleanBooking(body.booking);
+        if (!b.date || !b.start) return json({ error: 'Tanggal dan jam wajib diisi.' }, 400);
+        if (b.ticket && s.bookings.some((o) => o.ticket === b.ticket && o.id !== b.id)) return json({ error: 'Tiket ' + b.ticket + ' sudah pernah diinput.' }, 409);
+        const o = clash(s.bookings, b);
+        if (o) return json({ error: 'Bentrok dengan ' + (o.name || 'jadwal lain') + ' (' + o.start + ' - ' + clk(mins(o.start) + o.dur) + ').' }, 409);
+        const i = s.bookings.findIndex((x) => x.id === b.id);
+        if (i < 0 && b.pk) { const cd = b.card ? await resolveCard(b.card) : null; const pr = priceFor(b, await pkgInfo(), cd, slotsN(s, b)); b.pkg = pr.pkg; b.price = pr.price; b.reward = pr.reward; }
+        if (i >= 0) s.bookings[i] = b; else s.bookings.push(b);
+        await writeSched(s);
+        return json({ ok: true, bookings: s.bookings });
       }
-      case 'createEvent': {
-        const name = safeText(body.name, 100), date = safeText(body.date, 10), startTime = safeText(body.startTime, 5), endTime = safeText(body.endTime, 5), venue = safeText(body.venue, 180);
-        const start = timeMinutes(startTime), end = timeMinutes(endTime);
-        if (!name || !isoDate(date) || start < 0 || end <= start || (end-start) % 30 !== 0 || !venue) return json({ error: 'Isi nama, tanggal, venue, dan jam valid. Durasi event harus kelipatan 30 menit.' }, 400);
-        const ev = { id: 'EV-' + Date.now().toString(36).toUpperCase() + rid().toUpperCase(), name, date, startTime, endTime, venue, active: true, createdAt: new Date().toISOString() };
-        await bookingStore().setJSON('events/' + ev.id + '.json', ev);
-        return json({ ok: true, event: ev });
+
+      case 'sched_status': {
+        const s = await readSched(true);
+        const b = s.bookings.find((x) => x.id === body.id);
+        if (!b) return json({ error: 'Jadwal tidak ditemukan.' }, 404);
+        b.status = body.status === 'done' ? 'done' : 'booked';
+        const o = clash(s.bookings, b);
+        if (o) return json({ error: 'Tidak bisa dibuka lagi: bentrok dengan ' + (o.name || 'jadwal lain') + '.' }, 409);
+        let st = null;
+        if (b.type !== 'block') { try { st = await applyStamp(b, b.status === 'done', s.bookings); } catch (e) { console.error('stamp gagal:', e && e.message); } }
+        await writeSched(s);
+        return json({ ok: true, bookings: s.bookings, stamp: st });
       }
-      case 'setBookingStatus': {
-        const id = safeText(body.id, 100), status = safeText(body.status, 30), allowed = ['pending_review','awaiting_dp','confirmed','completed','cancelled','rejected'];
-        if (!id || !allowed.includes(status)) return json({ error: 'Status booking tidak valid.' }, 400);
-        const key = 'bookings/' + id + '.json';
-        const record = await bookingStore().get(key, { type: 'json' });
-        if (!record) return json({ error: 'Booking tidak ditemukan.' }, 404);
-        record.status = status;
-        if (body.paymentStatus && ['unpaid','dp_received','paid'].includes(body.paymentStatus)) record.paymentStatus = body.paymentStatus;
-        record.updatedAt = new Date().toISOString();
-        await bookingStore().setJSON(key, record);
-        return json({ ok: true, booking: record });
+
+      case 'sched_delete': {
+        const s = await readSched(true);
+        s.bookings = s.bookings.filter((x) => x.id !== body.id);
+        await writeSched(s);
+        return json({ ok: true, bookings: s.bookings });
       }
-      case 'setEventActive': {
-        const id = safeText(body.id, 100), key = 'events/' + id + '.json';
-        const ev = await bookingStore().get(key, { type: 'json' });
-        if (!ev) return json({ error: 'Event tidak ditemukan.' }, 404);
-        ev.active = !!body.active; await bookingStore().setJSON(key, ev);
-        return json({ ok: true, event: ev });
+
+      case 'events_save': {
+        const s = await readSched(true);
+        s.events = arr(body.events, 100).map(cleanEvent).filter((e) => e.title && e.date);
+        await writeSched(s);
+        return json({ ok: true, events: s.events });
+      }
+
+      case 'settings_save': {
+        const s = await readSched(true);
+        const email = str(body.email, 120).trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Format email belum benar.' }, 400);
+        s.settings.email = email;
+        await writeSched(s);
+        return json({ ok: true, settings: s.settings });
+      }
+
+      case 'logo_upload': {
+        const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data || ''));
+        if (!m) return json({ error: 'Format logo tidak dikenali (harus PNG).' }, 400);
+        const buf = Buffer.from(m[1], 'base64');
+        if (buf.length > 600 * 1024) return json({ error: 'Logo terlalu besar.' }, 413);
+        if (!(buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47)) return json({ error: 'Berkas bukan PNG yang valid.' }, 400);
+        const s = await readSched(true);
+        await store().set('logo.png', buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+        s.settings.logo = '/api/logo.png?v=' + Date.now();
+        await writeSched(s);
+        return json({ ok: true, settings: s.settings });
+      }
+
+      case 'poster_upload': {
+        const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data || ''));
+        if (!m) return json({ error: 'Format poster tidak dikenali.' }, 400);
+        const buf = Buffer.from(m[1], 'base64');
+        if (buf.length > 1.5 * 1024 * 1024) return json({ error: 'Poster terlalu besar.' }, 413);
+        if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) return json({ error: 'Berkas bukan JPG yang valid.' }, 400);
+        const name = Date.now() + '-' + rid() + '.jpg';
+        await store().set('poster/' + name, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+        return json({ ok: true, url: '/api/poster/' + name });
+      }
+
+      case 'logo_delete': {
+        const s = await readSched(true);
+        s.settings.logo = '';
+        await writeSched(s);
+        try { await store().delete('logo.png'); } catch (e) {}
+        return json({ ok: true, settings: s.settings });
       }
 
       default:
@@ -313,81 +589,17 @@ async function admin(req) {
   }
 }
 
-
-/* ---------- Booking & schedule ---------- */
-const bookingStore = () => store();
-const safeText = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
-const isoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
-const timeMinutes = (v) => { const m = /^(\d{2}):(\d{2})$/.exec(String(v || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
-const ticketId = (kind) => 'KF-' + kind + '-' + new Date().getFullYear() + '-' + rid().toUpperCase();
-async function listRecords(prefix) {
-  const result = await bookingStore().list({ prefix });
-  const out = [];
-  for (const item of (result.blobs || [])) {
-    const value = await bookingStore().get(item.key, { type: 'json' });
-    if (value) out.push(value);
-  }
-  return out;
-}
-async function getEvents() { return listRecords('events/'); }
-async function getBookings() { return listRecords('bookings/'); }
-function eventSlots(ev, bookings) {
-  const start = timeMinutes(ev.startTime), end = timeMinutes(ev.endTime), slots = [];
-  for (let t = start; t >= 0 && t + 30 <= end; t += 30) {
-    const hh = String(Math.floor(t / 60)).padStart(2, '0'), mm = String(t % 60).padStart(2, '0');
-    const from = hh + ':' + mm;
-    const toMin = t + 30;
-    const to = String(Math.floor(toMin / 60)).padStart(2, '0') + ':' + String(toMin % 60).padStart(2, '0');
-    const occupied = bookings.some(b => b.type === 'event' && b.eventId === ev.id && b.date === ev.date && b.startTime === from && ['pending_review','awaiting_dp','confirmed'].includes(b.status));
-    slots.push({ startTime: from, endTime: to, status: occupied ? 'booked' : 'available' });
-  }
-  return slots;
-}
-async function publicEvents(req) {
-  if (req.method !== 'GET') return json({ error: 'Metode tidak didukung.' }, 405);
-  try {
-    const [events, bookings] = await Promise.all([getEvents(), getBookings()]);
-    const today = new Date().toISOString().slice(0, 10);
-    return json({ events: events.filter(e => e.active && e.date >= today).sort((a,b) => (a.date+a.startTime).localeCompare(b.date+b.startTime)).map(e => ({ id:e.id, name:e.name, date:e.date, startTime:e.startTime, endTime:e.endTime, venue:e.venue, slots:eventSlots(e, bookings) })) });
-  } catch (e) { console.error('publicEvents:', e); return json({ error: explain(e) }, 500); }
-}
-async function createPublicBooking(req) {
-  if (req.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405);
-  let b; try { b = await req.json(); } catch { return json({ error: 'Data booking tidak terbaca.' }, 400); }
-  // Honeypot sederhana untuk mengurangi spam bot.
-  if (b.website) return json({ ok: true });
-  const type = b.type === 'private' ? 'private' : b.type === 'event' ? 'event' : '';
-  const clientName = safeText(b.clientName, 80), instagram = safeText(b.instagram, 50).replace(/^@/, '');
-  const cosplay = safeText(b.cosplay, 140), participants = safeText(b.participants, 40);
-  if (!type || !clientName || !instagram || !cosplay || !participants || !b.agreed) return json({ error: 'Lengkapi data wajib dan persetujuan T&C.' }, 400);
-  const record = { id: ticketId(type === 'event' ? 'E' : 'P'), type, clientName, instagram, cosplay, participants, notes: safeText(b.notes, 600), status: 'pending_review', paymentStatus: 'unpaid', createdAt: new Date().toISOString() };
-  try {
-    if (type === 'event') {
-      const eventId = safeText(b.eventId, 80), startTime = safeText(b.startTime, 5);
-      const [events, bookings] = await Promise.all([getEvents(), getBookings()]);
-      const ev = events.find(x => x.id === eventId && x.active);
-      if (!ev) return json({ error: 'Event tidak ditemukan atau sudah ditutup.' }, 404);
-      const slot = eventSlots(ev, bookings).find(x => x.startTime === startTime);
-      if (!slot || slot.status !== 'available') return json({ error: 'Slot baru saja diambil. Silakan pilih jam lain.' }, 409);
-      Object.assign(record, { eventId, eventName: ev.name, date: ev.date, startTime, endTime: slot.endTime, venue: ev.venue });
-    } else {
-      const date = safeText(b.date, 10), startTime = safeText(b.startTime, 5), duration = Number(b.duration);
-      const mins = timeMinutes(startTime);
-      if (!isoDate(date) || mins < 0 || mins + duration > 1440 || ![30,60,90,120,150,180,240].includes(duration)) return json({ error: 'Tanggal, jam, atau durasi Private Session tidak valid.' }, 400);
-      Object.assign(record, { date, startTime, endTime: String(Math.floor((mins+duration)/60)).padStart(2,'0')+':'+String((mins+duration)%60).padStart(2,'0'), duration, venue: safeText(b.venue, 180), venueStatus: safeText(b.venueStatus, 40) });
-    }
-    await bookingStore().setJSON('bookings/' + record.id + '.json', record);
-    return json({ ok: true, ticket: { id: record.id, type: record.type, date: record.date, startTime: record.startTime, endTime: record.endTime, status: record.status } }, 201);
-  } catch (e) { console.error('create booking:', e); return json({ error: explain(e) }, 500); }
-}
-
 /* ---------- Pintu masuk ---------- */
 export default async (req) => {
   const { pathname } = new URL(req.url);
   if (pathname === '/api/content') return content(req);
-  if (pathname === '/api/events') return publicEvents(req);
-  if (pathname === '/api/booking') return createPublicBooking(req);
   if (pathname === '/api/admin') return admin(req);
+  if (pathname === '/api/schedule') return schedule(req);
+  if (pathname === '/api/booking') return booking(req);
+  if (pathname === '/api/card') return cardApi(req);
+  if (pathname === '/api/logo.png') return logoFile();
+  const pm = POSTER_URL.exec(pathname);
+  if (pm) return posterFile(pm[1]);
   const m = IMG_URL.exec(pathname);
   if (m) return image(m[1]);
   return json({ error: 'Tidak ditemukan.' }, 404);
